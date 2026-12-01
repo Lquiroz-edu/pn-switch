@@ -1,0 +1,90 @@
+name: Compilar Peanuts Vertical
+
+# Cada día mira si el Peanuts oficial sacó versión nueva; si la hay, le aplica el parche (Joy-Con, vertical, Two screens in one),
+# compila y publica el APK como release de este repositorio. La app del móvil la ve y ofrece actualizar.
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Etiqueta oficial (vacío = la más nueva)'
+        required: false
+      forzar:
+        description: 'Compilar aunque ya exista esa release'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: compilar
+  cancel-in-progress: false
+
+jobs:
+  compilar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+      # SHA-256 del certificado con el que se firmó la app instalada: un APK con otra firma no se publica
+      FIRMA_SHA256: acf035a6330991fcd6acc6c8bb0be781d37fd7e2d09999e19a65b7f9dc219c4d
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ¿Hay versión oficial nueva?
+        id: v
+        env:
+          TAG_PEDIDA: ${{ inputs.tag }}
+          FORZAR: ${{ inputs.forzar }}
+        run: |
+          TAG="$TAG_PEDIDA"
+          [ -n "$TAG" ] || TAG=$(git ls-remote --tags --refs https://github.com/igawa6/peanuts-native.git 'v*' | sed 's#.*refs/tags/##' | sort -V | tail -1)
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          if gh release view "$TAG" >/dev/null 2>&1 && [ "$FORZAR" != "true" ]; then
+            echo "Ya publicada $TAG: nada que hacer."; echo "nuevo=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "Toca compilar $TAG."; echo "nuevo=si" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.v.outputs.nuevo == 'si'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - if: steps.v.outputs.nuevo == 'si'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+          allow-prereleases: true
+
+      - name: Herramientas
+        if: steps.v.outputs.nuevo == 'si'
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          pip install fonttools capstone lz4
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.2.13676358" "cmake;3.22.1" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+          mkdir -p ~/.android
+          printf '%s' "$KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
+          test -s ~/.android/debug.keystore || { echo "::error::Falta el secreto KEYSTORE_B64"; exit 1; }
+
+      - name: Compilar
+        id: c
+        if: steps.v.outputs.nuevo == 'si'
+        run: bash ci/compilar.sh "${{ steps.v.outputs.tag }}"
+
+      - name: Publicar
+        if: steps.v.outputs.nuevo == 'si'
+        run: |
+          TAG="${{ steps.v.outputs.tag }}"; VER="${{ steps.c.outputs.ver }}"
+          gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$TAG" "${{ steps.c.outputs.apk }}" --title "Peanuts Vertical $VER" --notes \
+            "Peanuts oficial $TAG con Joy-Con como un solo mando, juego en vertical y Two screens in one. Novedades oficiales: https://github.com/igawa6/peanuts-native/releases/tag/$TAG"
+          if ! git diff --quiet parche; then
+            git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -qam "parche: sobre $TAG" && git push -q
+          fi
