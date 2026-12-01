@@ -43,8 +43,12 @@ GAMES=$(ls "$W"/apkx/assets/profiles/*.profile.bin | sed 's#.*/##; s#\.profile\.
 echo "== Compilando Peanuts Vertical $VER (versionCode $CODE)"
 cd "$W/src/android/app"
 echo "sdk.dir=$ANDROID_HOME" > local.properties
+KS=${KEYSTORE:-$HOME/.android/debug.keystore}   # named explicitly: on GitHub's runner Gradle signed with a debug key of its own instead
+test -s "$KS" || { echo "::error::No está la clave de firma $KS"; exit 1; }
 ./gradlew -q apk -PnxApp=peanuts -PnxAppId=peanutsvt "-PnxLabel=Peanuts Vertical" -PnxVersion="$VER" -PnxVersionCode="$CODE" \
-    -PnxPackStage="$W/stage" -PnxGames="$GAMES"
+    -PnxPackStage="$W/stage" -PnxGames="$GAMES" \
+    -Pandroid.injected.signing.store.file="$KS" -Pandroid.injected.signing.store.password=android \
+    -Pandroid.injected.signing.key.alias=androiddebugkey -Pandroid.injected.signing.key.password=android
 
 C=build/intermediates/javac/release/compileReleaseJavaWithJavac/classes; AJ=$(ls "$ANDROID_HOME"/platforms/*/android.jar | sort -V | tail -1)
 mkdir -p "$W/jt"; javac -d "$W/jt" -cp "$C:$AJ" src/jvmtest/java/dev/peanuts/CompanionStackJvmTest.java && java -cp "$W/jt:$C:$AJ" dev.peanuts.CompanionStackJvmTest

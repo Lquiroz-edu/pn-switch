@@ -8,7 +8,7 @@
 
 ## Cómo se actualiza
 
-Cada día el flujo [`compilar.yml`](.github/workflows/compilar.yml) mira si hay versión oficial nueva. Si la hay, aplica [`parche/joycon-vertical.patch`](parche/joycon-vertical.patch), compila con [`ci/compilar.sh`](ci/compilar.sh) y publica el APK en Releases. La app (con `update.txt` → `repo=Lquiroz-edu/peanut-switch`) avisa y se actualiza encima, sin perder partidas.
+Cada día el flujo [`compilar.yml`](.github/workflows/compilar.yml) mira si hay versión oficial nueva. Si la hay, aplica [`parche/joycon-vertical.patch`](parche/joycon-vertical.patch), compila con [`ci/compilar.sh`](ci/compilar.sh) y publica el APK en Releases. La app (con `update.txt` → `repo=Lquiroz-edu/pn-switch`) avisa y se actualiza encima, sin perder partidas.
 
 Si el parche choca con un cambio oficial, el flujo falla sin publicar nada y GitHub avisa por correo.
 
