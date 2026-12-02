@@ -1,4 +1,4 @@
-From d93aa766e24b1a61aaf0b071f3e2137f2531d542 Mon Sep 17 00:00:00 2001
+From 17625c5b57fef4bc00603ec5cdabafde8349ca6b Mon Sep 17 00:00:00 2001
 From: local <local@local>
 Date: Tue, 1 Dec 2026 03:31:53 +0100
 Subject: [PATCH] Joy-Con merge, portrait by default, Two screens in one
@@ -9,19 +9,17 @@ Subject: [PATCH] Joy-Con merge, portrait by default, Two screens in one
  .../dev/nxnative/android/GameActivity.java    | 32 +++++++---
  .../main/java/dev/nxnative/android/Prefs.java |  4 +-
  .../src/main/java/dev/peanuts/Companion.java  | 11 +++-
- .../main/java/dev/peanuts/CompanionPage.java  | 28 +++++----
  .../main/java/dev/peanuts/CompanionStack.java | 63 +++++++++++++++++++
  .../main/java/dev/peanuts/PeanutsPrefs.java   |  5 +-
- .../peanuts/settings/CompanionSection.java    |  2 +-
  .../java/dev/peanuts/ui/LibrarySettings.java  | 12 +++-
  .../java/dev/peanuts/ui/SettingsHelp.java     |  3 +-
- .../java/dev/peanuts/ui/SettingsSections.java |  3 +-
- 12 files changed, 152 insertions(+), 28 deletions(-)
+ .../java/dev/peanuts/ui/SettingsSections.java |  4 +-
+ 10 files changed, 136 insertions(+), 15 deletions(-)
  create mode 100644 android/app/src/jvmtest/java/dev/peanuts/CompanionStackJvmTest.java
  create mode 100644 android/app/src/main/java/dev/peanuts/CompanionStack.java
 
 diff --git a/.gitignore b/.gitignore
-index 9b8f074..3088d41 100644
+index 9b8f074b..3088d41c 100644
 --- a/.gitignore
 +++ b/.gitignore
 @@ -20,3 +20,4 @@ HANDOFF*.md
@@ -31,7 +29,7 @@ index 9b8f074..3088d41 100644
 +android/app/local.properties
 diff --git a/android/app/src/jvmtest/java/dev/peanuts/CompanionStackJvmTest.java b/android/app/src/jvmtest/java/dev/peanuts/CompanionStackJvmTest.java
 new file mode 100644
-index 0000000..2f3f417
+index 00000000..2f3f4178
 --- /dev/null
 +++ b/android/app/src/jvmtest/java/dev/peanuts/CompanionStackJvmTest.java
 @@ -0,0 +1,16 @@
@@ -52,10 +50,10 @@ index 0000000..2f3f417
 +    }
 +}
 diff --git a/android/app/src/main/java/dev/nxnative/android/GameActivity.java b/android/app/src/main/java/dev/nxnative/android/GameActivity.java
-index 2deaa88..6f4ae69 100644
+index c9b6d862..24c60e9b 100644
 --- a/android/app/src/main/java/dev/nxnative/android/GameActivity.java
 +++ b/android/app/src/main/java/dev/nxnative/android/GameActivity.java
-@@ -1754,7 +1754,14 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
+@@ -1867,7 +1867,14 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
  
      /** Gamepads and joysticks only: a keyboard with arrow keys (SOURCE_DPAD) gets a player from its first pad key, if it ever sends one (PadOrder.active) */
      private static boolean gamepadLike(InputDevice d) {
@@ -71,7 +69,7 @@ index 2deaa88..6f4ae69 100644
      }
      /** What PadOrder ranks a device by: external, gamepad buttons with a stick, a vendor ID; never its name */
      private static PadOrder.Pad pad(InputDevice d) {
-@@ -1836,13 +1843,15 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
+@@ -1954,13 +1961,15 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
          }
          // Back from the phone and keyboard keys stay with the launcher: the host takes only pad buttons
          // A device without a player gets one from its first pad key (PadOrder.active: a phone's own gamepad-like device that never sends one takes none)
@@ -92,7 +90,7 @@ index 2deaa88..6f4ae69 100644
              return true;
          }
          return super.dispatchKeyEvent(e);
-@@ -1874,9 +1883,11 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
+@@ -1992,9 +2001,11 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
          int[] have = axesOf(e.getDevice(), e.getSource());
          for (int i = 0; i < have.length; i++) axisValues[i] = e.getAxisValue(have[i]);
          // A device without a player gets one when a stick or trigger is pushed past half (PadOrder.wakes), not from a resting stick's noise
@@ -106,7 +104,7 @@ index 2deaa88..6f4ae69 100644
      }
  
  
-@@ -1886,6 +1897,11 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
+@@ -2004,6 +2015,11 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
  
      // For CtrlScreen: the view tree it goes into (under the in-game panel), and whether a gamepad is connected (then the on-screen controls are hidden and cannot join)
      FrameLayout rootView() { return rootView; }
@@ -119,7 +117,7 @@ index 2deaa88..6f4ae69 100644
      boolean gamepadConnected() { return !pads.isEmpty(); }
  }
 diff --git a/android/app/src/main/java/dev/nxnative/android/Prefs.java b/android/app/src/main/java/dev/nxnative/android/Prefs.java
-index 6e7a5ca..d9f4062 100644
+index 73caeb09..a1fbe20f 100644
 --- a/android/app/src/main/java/dev/nxnative/android/Prefs.java
 +++ b/android/app/src/main/java/dev/nxnative/android/Prefs.java
 @@ -80,7 +80,7 @@ final class Prefs {
@@ -141,10 +139,10 @@ index 6e7a5ca..d9f4062 100644
      static final String[] DISPLAY_NAMES = {"Fit (keep aspect)", "Stretch to screen"};
      static boolean stretch(Context c, String titleId) { return of(c).getBoolean(gameKey("stretch", titleId), false); }
 diff --git a/android/app/src/main/java/dev/peanuts/Companion.java b/android/app/src/main/java/dev/peanuts/Companion.java
-index 7b9ca7a..cfa1c82 100644
+index 52ed669c..6c169229 100644
 --- a/android/app/src/main/java/dev/peanuts/Companion.java
 +++ b/android/app/src/main/java/dev/peanuts/Companion.java
-@@ -123,6 +123,7 @@ public final class Companion {
+@@ -125,6 +125,7 @@ public final class Companion {
          tell(decidingGame, "away");
          if (screenUp) { screenUp = false; CompanionScreen.close(); Log.i(TAG, "the game left the foreground: the companion's screen is closed until it is back"); }
          GameScreen.away();
@@ -152,7 +150,7 @@ index 7b9ca7a..cfa1c82 100644
          if (shown != null) {
              // Hidden, not dismissed: a window made again came back black until the companion drew something new (its page is only sent when it changes)
              try { shown.hide(); } catch (RuntimeException ignored) {}
-@@ -136,6 +137,7 @@ public final class Companion {
+@@ -138,6 +139,7 @@ public final class Companion {
          if (!away) return;
          away = false;
          if (stopped) return;
@@ -160,7 +158,7 @@ index 7b9ca7a..cfa1c82 100644
          tellPage(game, "free");
          if (wanted >= 0 && !hidden) { if (GameScreen.mode() < 0) openPage(game); else GameScreen.back(); }
          place(game);   // the game may come back on another display (Recents): it goes home first, the companion is shown after that
-@@ -482,7 +484,7 @@ public final class Companion {
+@@ -494,7 +496,7 @@ public final class Companion {
          ui.removeCallbacksAndMessages(null);
          if (held != null) { GameHold.stop(held); held = null; }
          if (shown != null) { try { shown.dismiss(); } catch (RuntimeException ignored) {} shown = null; }
@@ -169,10 +167,10 @@ index 7b9ca7a..cfa1c82 100644
          if (listenerDm != null && listener != null) { try { listenerDm.unregisterDisplayListener(listener); } catch (RuntimeException ignored) {} }
          listener = null; listenerDm = null;   // unregistered: the listener holds the game activity, and DisplayManager's listeners outlive it
      }
-@@ -517,6 +519,13 @@ public final class Companion {
+@@ -530,6 +532,13 @@ public final class Companion {
      private static void show(Activity game, String gameName, DisplayManager dm) {
          if (shown != null || screenUp && screenPage || away || hidden || game.isFinishing() || game.isDestroyed()) return;   // away: shown again by back(); hidden: by toggleScreen
-         Display d = secondDisplay(game, dm);
+         Display d = companionDisplay(game, dm);
 +        if (d == null && PeanutsPrefs.stackedScreens(game) && CompanionStack.show(game, gameName)) {   // Two screens in one: the page below the picture, in the game's window
 +            Log.i(TAG, "no second display: the companion goes below the game's picture (Two screens in one)");
 +            wanted = -1;
@@ -183,55 +181,9 @@ index 7b9ca7a..cfa1c82 100644
          if (d == null) { Log.i(TAG, "no second display: companion not shown"); tell(game, "none"); return; }
          if (d.getDisplayId() == Display.DEFAULT_DISPLAY) {   // Swap screens or the TV: Android takes no Presentation there, the page gets an activity (CompanionScreen)
              try {
-diff --git a/android/app/src/main/java/dev/peanuts/CompanionPage.java b/android/app/src/main/java/dev/peanuts/CompanionPage.java
-index 52a5cd8..8e1f864 100644
---- a/android/app/src/main/java/dev/peanuts/CompanionPage.java
-+++ b/android/app/src/main/java/dev/peanuts/CompanionPage.java
-@@ -59,18 +59,7 @@ final class CompanionPage {
- 
-     /** The window's flags and the page's views; the caller makes the returned view its content */
-     View create() {
--        // NOT_FOCUSABLE as Eden Duo's AuxPresentation does: a focusable second window takes the input focus when touched, and the game on the main
--        // display then loses the controller (seen on the AYN Thor: after a tap on Screen-2 the game ignored its buttons). Touches still arrive.
--        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON | WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
--        // The two panels are lit independently: Screen-2 follows the system brightness (as Eden Duo's), instead of sitting at full while the main screen dims
--        applyBrightness(systemBrightness());
--        brightnessObserver = new android.database.ContentObserver(ui) {
--            @Override public void onChange(boolean selfChange) { applyBrightness(systemBrightness()); }
--        };
--        try {
--            getContext().getContentResolver().registerContentObserver(android.provider.Settings.System.getUriFor(android.provider.Settings.System.SCREEN_BRIGHTNESS), false, brightnessObserver);
--            getContext().getContentResolver().registerContentObserver(android.provider.Settings.System.getUriFor(android.provider.Settings.System.SCREEN_BRIGHTNESS_MODE), false, brightnessObserver);
--        } catch (RuntimeException e) { android.util.Log.w("peanuts", "companion: cannot watch brightness: " + e); }
-+        if (getWindow() != null) windowSetup();   // null: Two screens in one (CompanionStack), the page is a view in the game's own window, whose flags and brightness stay the game's
-         FrameLayout root = new FrameLayout(getContext());
-         root.setBackgroundColor(Color.BLACK);
-         page = new ImageView(getContext());
-@@ -94,6 +83,21 @@ final class CompanionPage {
-         return root;
-     }
- 
-+    private void windowSetup() {
-+        // NOT_FOCUSABLE as Eden Duo's AuxPresentation does: a focusable second window takes the input focus when touched, and the game on the main
-+        // display then loses the controller (seen on the AYN Thor: after a tap on Screen-2 the game ignored its buttons). Touches still arrive.
-+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON | WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
-+        // The two panels are lit independently: Screen-2 follows the system brightness (as Eden Duo's), instead of sitting at full while the main screen dims
-+        applyBrightness(systemBrightness());
-+        brightnessObserver = new android.database.ContentObserver(ui) {
-+            @Override public void onChange(boolean selfChange) { applyBrightness(systemBrightness()); }
-+        };
-+        try {
-+            getContext().getContentResolver().registerContentObserver(android.provider.Settings.System.getUriFor(android.provider.Settings.System.SCREEN_BRIGHTNESS), false, brightnessObserver);
-+            getContext().getContentResolver().registerContentObserver(android.provider.Settings.System.getUriFor(android.provider.Settings.System.SCREEN_BRIGHTNESS_MODE), false, brightnessObserver);
-+        } catch (RuntimeException e) { android.util.Log.w("peanuts", "companion: cannot watch brightness: " + e); }
-+    }
-+
-     void start() { try { Bridge.present(true); } catch (UnsatisfiedLinkError ignored) { } poll(); }
-     void stop() {
-         try { Bridge.present(false); } catch (UnsatisfiedLinkError ignored) { }
 diff --git a/android/app/src/main/java/dev/peanuts/CompanionStack.java b/android/app/src/main/java/dev/peanuts/CompanionStack.java
 new file mode 100644
-index 0000000..dc1b6a8
+index 00000000..dc1b6a88
 --- /dev/null
 +++ b/android/app/src/main/java/dev/peanuts/CompanionStack.java
 @@ -0,0 +1,63 @@
@@ -299,11 +251,11 @@ index 0000000..dc1b6a8
 +    }
 +}
 diff --git a/android/app/src/main/java/dev/peanuts/PeanutsPrefs.java b/android/app/src/main/java/dev/peanuts/PeanutsPrefs.java
-index 2b90e83..bd8521e 100644
+index 5ca3fb41..78e8db37 100644
 --- a/android/app/src/main/java/dev/peanuts/PeanutsPrefs.java
 +++ b/android/app/src/main/java/dev/peanuts/PeanutsPrefs.java
-@@ -212,6 +212,9 @@ public final class PeanutsPrefs {
-     public static void smoothItem(Context c, String key, boolean on) { of(c).edit().putBoolean("smooth_" + key, on).commit(); }
+@@ -288,6 +288,9 @@ public final class PeanutsPrefs {
+     public static void mixAudio(Context c, boolean on) { of(c).edit().putBoolean("mix_audio", on).commit(); }
      /** Settings > Library > Swap screens: false (default) = the game on the built-in screen and the companion on the other display, true = the other way round
       *  (a clip-on top screen that Android lists as the external display, GitHub issue #131). dev.peanuts.Screens applies it */
 +    /** Settings › Screens › Two screens in one: off (the default) as upstream; on, without a second display, a companion shows inside the game's window below the picture when the window has room (Companion.stacked) */
@@ -312,42 +264,29 @@ index 2b90e83..bd8521e 100644
      public static boolean swapScreens(Context c) { return of(c).getBoolean("swap_screens", false); }
      public static void swapScreens(Context c, boolean on) { of(c).edit().putBoolean("swap_screens", on).apply(); }
      /** Home's Sort: "last" (default: last played, then A–Z), "az", "added" (newest game file first) or "time" (most play time first) */
-@@ -279,7 +282,7 @@ public final class PeanutsPrefs {
-     /** "Install the companion after the build" (the sheet's checkbox; on by default when the catalog has one and the device has a second display to show it on) */
-     public static boolean installCompanion(Context c, String titleId) {
+@@ -394,7 +397,7 @@ public final class PeanutsPrefs {
+     /** "Install the companion after the build" (the sheet's checkbox; on by default when the catalog has one: a second screen, a TV or the in-game menu shows it) */
+     public static boolean installCompanion(Context c, String titleId) {   // not chosen: on with a second display only, so a phone downloads no companion it did not ask for
          String k = key(titleId, "install_companion");
 -        return of(c).contains(k) ? of(c).getBoolean(k, true) : Companion.hasSecondDisplay(c);
 +        return of(c).contains(k) ? of(c).getBoolean(k, true) : Companion.hasSecondDisplay(c) || stackedScreens(c);
      }
      public static void installCompanion(Context c, String titleId, boolean on) { of(c).edit().putBoolean(key(titleId, "install_companion"), on).apply(); }
  
-diff --git a/android/app/src/main/java/dev/peanuts/settings/CompanionSection.java b/android/app/src/main/java/dev/peanuts/settings/CompanionSection.java
-index 87a42b9..7865b91 100644
---- a/android/app/src/main/java/dev/peanuts/settings/CompanionSection.java
-+++ b/android/app/src/main/java/dev/peanuts/settings/CompanionSection.java
-@@ -73,7 +73,7 @@ public final class CompanionSection {
- 
-     public static String secondScreen(Context c, String titleId) {
-         String v = prefs(c).getString(KEY_SECOND_SCREEN + titleId, null);
--        return v != null ? v : dev.peanuts.Companion.hasSecondDisplay(c) ? PHYSICAL : OFF;   // not chosen: Off on a device without a second display
-+        return v != null ? v : dev.peanuts.Companion.hasSecondDisplay(c) || dev.peanuts.PeanutsPrefs.stackedScreens(c) ? PHYSICAL : OFF;   // not chosen: Off on a device without a second display
-     }
- 
-     /** Whether the user chose the title's Second screen (else {@link #secondScreen} is the device's default) */
 diff --git a/android/app/src/main/java/dev/peanuts/ui/LibrarySettings.java b/android/app/src/main/java/dev/peanuts/ui/LibrarySettings.java
-index d6f80ee..c9c0adc 100644
+index cc32cd74..71347dea 100644
 --- a/android/app/src/main/java/dev/peanuts/ui/LibrarySettings.java
 +++ b/android/app/src/main/java/dev/peanuts/ui/LibrarySettings.java
 @@ -37,7 +37,7 @@ public final class LibrarySettings {
      public static final int REQ_MOD_FOLDER = 69, REQ_MOD_ZIP = 70;
      private static final Handler UI = new Handler(Looper.getMainLooper());
      private static String fontsState;   // "Reading the firmware…" and what came of it, while the rows show
--    private static PUi.Setting keysRow, fontsRow, companionsRow, hapticsRow, motionRow, swapRow, tvRow, bottomRow, gamesRow, smoothRow, devRow;
-+    private static PUi.Setting keysRow, fontsRow, companionsRow, hapticsRow, motionRow, swapRow, stackRow, tvRow, bottomRow, gamesRow, smoothRow, devRow;
+-    private static PUi.Setting keysRow, fontsRow, directNspRow, companionsRow, themeRow, hapticsRow, motionRow, soundsRow, swapRow, tvRow, tvCompanionRow, besideRow, bottomRow, gamesRow, smoothRow, mixAudioRow, devRow, homeViewRow;
++    private static PUi.Setting keysRow, fontsRow, directNspRow, companionsRow, themeRow, hapticsRow, motionRow, soundsRow, swapRow, stackRow, tvRow, tvCompanionRow, besideRow, bottomRow, gamesRow, smoothRow, mixAudioRow, devRow, homeViewRow;
      private static Activity rowsOf;
  
      private LibrarySettings() {}
-@@ -87,6 +87,13 @@ public final class LibrarySettings {
+@@ -115,6 +115,13 @@ public final class LibrarySettings {
              });
              card.addView(swapRow.view);
          }
@@ -361,7 +300,7 @@ index d6f80ee..c9c0adc 100644
          // TV and monitors: the system decides what a TV shows (the default), or a game plays on it (dev.peanuts.Screens, #358)
          tvRow = new PUi.Setting(a, "", "TV and monitors", v -> {   // no emoji: its tile is Peanuts' "tv" icon (SettingsSections, SettingsPage.rowIcon)
              PeanutsPrefs.tvPlay(a, !PeanutsPrefs.tvPlay(a));
-@@ -202,6 +209,9 @@ public final class LibrarySettings {
+@@ -294,6 +301,9 @@ public final class LibrarySettings {
          if (swapRow != null) swapRow.value(PeanutsPrefs.swapScreens(a)
                  ? "On: games start on the other screen, the companion is on this one. Tap to swap back. Takes effect at the next game start."
                  : "Off: games start on this screen, the companion is on the other one. Tap to swap, for a clip-on top screen. Takes effect at the next game start.");
@@ -372,12 +311,12 @@ index d6f80ee..c9c0adc 100644
                  ? "Play on the TV: a game starts full screen on a TV or monitor. Tap to follow the system."
                  : "System: a TV or monitor shows what Android sends it. Tap to start games on the TV instead.");
 diff --git a/android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java b/android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java
-index 2af9416..0414434 100644
+index 80d2a73a..fb6a540d 100644
 --- a/android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java
 +++ b/android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java
-@@ -65,7 +65,8 @@ public final class SettingsHelp {
-         put(m, "Swap screens", "Starts games on the other screen and the companion on this one, for a clip-on top screen. From the next game start.", "Off");
-         put(m, "Dual-screen companions", "Dual-screen companions are pages made for one game that show on the second screen while you play, like its map, items or stats. Install, update or remove them here, also from a .dsmod.zip file without the internet.", null);
+@@ -72,7 +72,8 @@ public final class SettingsHelp {
+         put(m, "Companion beside the game", "On a device with one screen, while a controller is connected, the game and its companion share the screen: the game at the left or on top, the companion beside it. Arrange screens in the in-game menu moves and resizes them. Without a controller the touch controls need the whole screen, so the game keeps it.", "On");
+         put(m, "Companion on a TV", "While you play on this device, a TV or monitor connected by cable or wireless shows the game's companion. With Play on the TV the game goes to the TV, and its companion stays on this device.", "Off");
          put(m, "TV and monitors", "What a connected TV or monitor shows. System leaves it to Android and the device, as for any app. Play on the TV starts a game full screen there, and the screen it left goes black.", "System");
 -        put(m, "Screen rotation", "Whether a game keeps the screen in landscape, or turns with the phone.", "Landscape");
 +        put(m, "Screen rotation", "Whether a game keeps the screen in landscape, or turns with the phone.", "Automatic");
@@ -386,26 +325,27 @@ index 2af9416..0414434 100644
          // Users
          put(m, "Users", "The console's users, each with saves of their own, and the one games start with.", "Player");
 diff --git a/android/app/src/main/java/dev/peanuts/ui/SettingsSections.java b/android/app/src/main/java/dev/peanuts/ui/SettingsSections.java
-index 014cabe..9281176 100644
+index 2b158fc7..3cd59704 100644
 --- a/android/app/src/main/java/dev/peanuts/ui/SettingsSections.java
 +++ b/android/app/src/main/java/dev/peanuts/ui/SettingsSections.java
-@@ -71,7 +71,7 @@ public final class SettingsSections {
-                     new Group("Controller", r("Controller: in-game panel", "controller"), r("Quick menu button", "controller"), r("Rumble", "controller"))),
-             new Section("screens", "Screens", "companion", "What each screen shows, and when the screen stays on.",
-                     new Group("Second screen", r("Bottom screen", "companion"), r("Games without a companion", "screens-cover"), r("Swap screens", "swap-off"),
--                            r("Dual-screen companions", "companion")),
-+                            r("Two screens in one", "companion"), r("Dual-screen companions", "companion")),
+@@ -72,7 +72,8 @@ public final class SettingsSections {
+                     new Group("Controller", r("Controller: in-game panel", "controller"), r("Quick menu button", "menu"), r("Rumble", "rumble"))),
+             // Screens: a device without a second screen builds no row of Second screen (LibrarySettings), so the group is not there (ScreensCard names its rows)
+             new Section("screens", "Screens", "companion", "What each screen shows, where the companion goes, and when the screen stays on.",
+-                    new Group("Second screen", r("Bottom screen", "companion"), r("Games without a companion", "screens-cover"), r("Swap screens", "swap-off")),
++                    new Group("Second screen", r("Bottom screen", "companion"), r("Games without a companion", "screens-cover"), r("Swap screens", "swap-off"),
++                            r("Two screens in one", "companion")),
+                     new Group("Companion", r("Companion beside the game", "beside"), r("Companion on a TV", "tv-companion"), r("Dual-screen companions", "companion")),
                      new Group("TV", r("TV and monitors", "tv")),
                      new Group("Display", r("Screen rotation", "screen-landscape"), r("Keep the screen on while preparing", "awake"))),
-             new Section("users", "Users", "user", "Who plays, and the Miis games can use.",
-@@ -119,6 +119,7 @@ public final class SettingsSections {
-             {"Bottom screen", "On", "companion", "Off", "screens-android"},
-             {"Games without a companion", "The game's cover", "screens-cover", "Stats", "gauge", "Android's", "screens-android", "Needs", "screens-android"},
+@@ -127,6 +128,7 @@ public final class SettingsSections {
              {"Swap screens", "On", "swap-on", "Off", "swap-off"},
+             {"Companion beside the game", "on", "beside", "off", "screen-landscape"},
+             {"Companion on a TV", "on", "tv-companion", "off", "tv"},
 +            {"Two screens in one", "On", "companion", "Off", "screen-landscape"},
              {"Screen rotation", "Automatic", "screen-rotate", "Landscape", "screen-landscape"},
              {"Keep the screen on while preparing", "on", "awake", "off", "sleep"},
-             {"Console mode", "Docked", "docked", "Handheld", "console"}};
+             {"Console mode", "Docked", "docked", "Handheld", "console"},
 -- 
 2.50.1 (Apple Git-155)
 
