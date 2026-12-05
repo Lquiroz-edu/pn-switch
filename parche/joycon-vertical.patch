@@ -1,7 +1,7 @@
-From 17625c5b57fef4bc00603ec5cdabafde8349ca6b Mon Sep 17 00:00:00 2001
+From 17fbbe1356012ce5c01feddda9458592bc5b6134 Mon Sep 17 00:00:00 2001
 From: local <local@local>
 Date: Tue, 1 Dec 2026 03:31:53 +0100
-Subject: [PATCH] Joy-Con merge, portrait by default, Two screens in one
+Subject: [PATCH 1/2] Joy-Con merge, portrait by default, Two screens in one
 
 ---
  .gitignore                                    |  1 +
@@ -139,10 +139,10 @@ index 73caeb09..a1fbe20f 100644
      static final String[] DISPLAY_NAMES = {"Fit (keep aspect)", "Stretch to screen"};
      static boolean stretch(Context c, String titleId) { return of(c).getBoolean(gameKey("stretch", titleId), false); }
 diff --git a/android/app/src/main/java/dev/peanuts/Companion.java b/android/app/src/main/java/dev/peanuts/Companion.java
-index 52ed669c..6c169229 100644
+index 8523f025..aa8c1a90 100644
 --- a/android/app/src/main/java/dev/peanuts/Companion.java
 +++ b/android/app/src/main/java/dev/peanuts/Companion.java
-@@ -125,6 +125,7 @@ public final class Companion {
+@@ -127,6 +127,7 @@ public final class Companion {
          tell(decidingGame, "away");
          if (screenUp) { screenUp = false; CompanionScreen.close(); Log.i(TAG, "the game left the foreground: the companion's screen is closed until it is back"); }
          GameScreen.away();
@@ -150,7 +150,7 @@ index 52ed669c..6c169229 100644
          if (shown != null) {
              // Hidden, not dismissed: a window made again came back black until the companion drew something new (its page is only sent when it changes)
              try { shown.hide(); } catch (RuntimeException ignored) {}
-@@ -138,6 +139,7 @@ public final class Companion {
+@@ -140,6 +141,7 @@ public final class Companion {
          if (!away) return;
          away = false;
          if (stopped) return;
@@ -158,7 +158,7 @@ index 52ed669c..6c169229 100644
          tellPage(game, "free");
          if (wanted >= 0 && !hidden) { if (GameScreen.mode() < 0) openPage(game); else GameScreen.back(); }
          place(game);   // the game may come back on another display (Recents): it goes home first, the companion is shown after that
-@@ -494,7 +496,7 @@ public final class Companion {
+@@ -496,7 +498,7 @@ public final class Companion {
          ui.removeCallbacksAndMessages(null);
          if (held != null) { GameHold.stop(held); held = null; }
          if (shown != null) { try { shown.dismiss(); } catch (RuntimeException ignored) {} shown = null; }
@@ -167,7 +167,7 @@ index 52ed669c..6c169229 100644
          if (listenerDm != null && listener != null) { try { listenerDm.unregisterDisplayListener(listener); } catch (RuntimeException ignored) {} }
          listener = null; listenerDm = null;   // unregistered: the listener holds the game activity, and DisplayManager's listeners outlive it
      }
-@@ -530,6 +532,13 @@ public final class Companion {
+@@ -532,6 +534,13 @@ public final class Companion {
      private static void show(Activity game, String gameName, DisplayManager dm) {
          if (shown != null || screenUp && screenPage || away || hidden || game.isFinishing() || game.isDestroyed()) return;   // away: shown again by back(); hidden: by toggleScreen
          Display d = companionDisplay(game, dm);
@@ -251,7 +251,7 @@ index 00000000..dc1b6a88
 +    }
 +}
 diff --git a/android/app/src/main/java/dev/peanuts/PeanutsPrefs.java b/android/app/src/main/java/dev/peanuts/PeanutsPrefs.java
-index 5ca3fb41..78e8db37 100644
+index 159794a1..b8cb1d0d 100644
 --- a/android/app/src/main/java/dev/peanuts/PeanutsPrefs.java
 +++ b/android/app/src/main/java/dev/peanuts/PeanutsPrefs.java
 @@ -288,6 +288,9 @@ public final class PeanutsPrefs {
@@ -274,19 +274,19 @@ index 5ca3fb41..78e8db37 100644
      public static void installCompanion(Context c, String titleId, boolean on) { of(c).edit().putBoolean(key(titleId, "install_companion"), on).apply(); }
  
 diff --git a/android/app/src/main/java/dev/peanuts/ui/LibrarySettings.java b/android/app/src/main/java/dev/peanuts/ui/LibrarySettings.java
-index cc32cd74..71347dea 100644
+index 000c230b..705e13e6 100644
 --- a/android/app/src/main/java/dev/peanuts/ui/LibrarySettings.java
 +++ b/android/app/src/main/java/dev/peanuts/ui/LibrarySettings.java
 @@ -37,7 +37,7 @@ public final class LibrarySettings {
      public static final int REQ_MOD_FOLDER = 69, REQ_MOD_ZIP = 70;
      private static final Handler UI = new Handler(Looper.getMainLooper());
      private static String fontsState;   // "Reading the firmware…" and what came of it, while the rows show
--    private static PUi.Setting keysRow, fontsRow, directNspRow, companionsRow, themeRow, hapticsRow, motionRow, soundsRow, swapRow, tvRow, tvCompanionRow, besideRow, bottomRow, gamesRow, smoothRow, mixAudioRow, devRow, homeViewRow;
-+    private static PUi.Setting keysRow, fontsRow, directNspRow, companionsRow, themeRow, hapticsRow, motionRow, soundsRow, swapRow, stackRow, tvRow, tvCompanionRow, besideRow, bottomRow, gamesRow, smoothRow, mixAudioRow, devRow, homeViewRow;
+-    private static PUi.Setting keysRow, fontsRow, directNspRow, companionsRow, themeRow, hapticsRow, motionRow, soundsRow, swapRow, tvRow, tvCompanionRow, besideRow, bottomRow, gamesRow, smoothRow, mixAudioRow, devRow, homeViewRow, rescanRow;
++    private static PUi.Setting keysRow, fontsRow, directNspRow, companionsRow, themeRow, hapticsRow, motionRow, soundsRow, swapRow, stackRow, tvRow, tvCompanionRow, besideRow, bottomRow, gamesRow, smoothRow, mixAudioRow, devRow, homeViewRow, rescanRow;
      private static Activity rowsOf;
+     private static boolean rescanAsked;   // Rescan was tapped: its row says what the scan found
  
-     private LibrarySettings() {}
-@@ -115,6 +115,13 @@ public final class LibrarySettings {
+@@ -116,6 +116,13 @@ public final class LibrarySettings {
              });
              card.addView(swapRow.view);
          }
@@ -300,7 +300,7 @@ index cc32cd74..71347dea 100644
          // TV and monitors: the system decides what a TV shows (the default), or a game plays on it (dev.peanuts.Screens, #358)
          tvRow = new PUi.Setting(a, "", "TV and monitors", v -> {   // no emoji: its tile is Peanuts' "tv" icon (SettingsSections, SettingsPage.rowIcon)
              PeanutsPrefs.tvPlay(a, !PeanutsPrefs.tvPlay(a));
-@@ -294,6 +301,9 @@ public final class LibrarySettings {
+@@ -299,6 +306,9 @@ public final class LibrarySettings {
          if (swapRow != null) swapRow.value(PeanutsPrefs.swapScreens(a)
                  ? "On: games start on the other screen, the companion is on this one. Tap to swap back. Takes effect at the next game start."
                  : "Off: games start on this screen, the companion is on the other one. Tap to swap, for a clip-on top screen. Takes effect at the next game start.");
@@ -311,10 +311,10 @@ index cc32cd74..71347dea 100644
                  ? "Play on the TV: a game starts full screen on a TV or monitor. Tap to follow the system."
                  : "System: a TV or monitor shows what Android sends it. Tap to start games on the TV instead.");
 diff --git a/android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java b/android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java
-index 80d2a73a..fb6a540d 100644
+index 338cf12b..8c4f4609 100644
 --- a/android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java
 +++ b/android/app/src/main/java/dev/peanuts/ui/SettingsHelp.java
-@@ -72,7 +72,8 @@ public final class SettingsHelp {
+@@ -73,7 +73,8 @@ public final class SettingsHelp {
          put(m, "Companion beside the game", "On a device with one screen, while a controller is connected, the game and its companion share the screen: the game at the left or on top, the companion beside it. Arrange screens in the in-game menu moves and resizes them. Without a controller the touch controls need the whole screen, so the game keeps it.", "On");
          put(m, "Companion on a TV", "While you play on this device, a TV or monitor connected by cable or wireless shows the game's companion. With Play on the TV the game goes to the TV, and its companion stays on this device.", "Off");
          put(m, "TV and monitors", "What a connected TV or monitor shows. System leaves it to Android and the device, as for any app. Play on the TV starts a game full screen there, and the screen it left goes black.", "System");
@@ -325,7 +325,7 @@ index 80d2a73a..fb6a540d 100644
          // Users
          put(m, "Users", "The console's users, each with saves of their own, and the one games start with.", "Player");
 diff --git a/android/app/src/main/java/dev/peanuts/ui/SettingsSections.java b/android/app/src/main/java/dev/peanuts/ui/SettingsSections.java
-index 2b158fc7..3cd59704 100644
+index 1e28c15e..db39522c 100644
 --- a/android/app/src/main/java/dev/peanuts/ui/SettingsSections.java
 +++ b/android/app/src/main/java/dev/peanuts/ui/SettingsSections.java
 @@ -72,7 +72,8 @@ public final class SettingsSections {
@@ -346,6 +346,1318 @@ index 2b158fc7..3cd59704 100644
              {"Screen rotation", "Automatic", "screen-rotate", "Landscape", "screen-landscape"},
              {"Keep the screen on while preparing", "on", "awake", "off", "sleep"},
              {"Console mode", "Docked", "docked", "Handheld", "console"},
+-- 
+2.50.1 (Apple Git-155)
+
+
+From d40fe3111d7c33815acaa161227e51f768a7a6c7 Mon Sep 17 00:00:00 2001
+From: local <local@local>
+Date: Sat, 5 Dec 2026 01:56:55 -0400
+Subject: [PATCH 2/2] Graphics Enhanced: post-process filter at the Android
+ present (CAS, FXAA, deband, bloom, grading; profiles, live in the Display
+ tab)
+
+---
+ .../dev/nxnative/android/GameActivity.java    |  10 +
+ .../dev/nxnative/android/GameSettings.java    |   5 +-
+ .../nxnative/android/GraphicsEnhanced.java    | 103 +++
+ .../java/dev/nxnative/android/SidePanel.java  |   4 +
+ .../main/java/dev/peanuts/ui/GameAreas.java   |   1 +
+ dm/games/010003F003A34000/README.md           |   2 +
+ dm/gfx/vk_android/enhanced/enhanced.frag      | 115 ++++
+ dm/gfx/vk_android/vka_ctl.c                   |   1 +
+ dm/gfx/vk_android/vka_present.c               |  31 +-
+ dm/gfx/vk_android/vka_present_enhanced.inc    | 193 ++++++
+ dm/gfx/vk_android/vka_present_enhanced_spv.h  | 610 ++++++++++++++++++
+ docs/env_switches.tsv                         |   1 +
+ docs/reference/rendering.md                   |   7 +
+ wiki/Settings-Performance.md                  |   6 +
+ 14 files changed, 1085 insertions(+), 4 deletions(-)
+ create mode 100644 android/app/src/main/java/dev/nxnative/android/GraphicsEnhanced.java
+ create mode 100644 dm/gfx/vk_android/enhanced/enhanced.frag
+ create mode 100644 dm/gfx/vk_android/vka_present_enhanced.inc
+ create mode 100644 dm/gfx/vk_android/vka_present_enhanced_spv.h
+
+diff --git a/android/app/src/main/java/dev/nxnative/android/GameActivity.java b/android/app/src/main/java/dev/nxnative/android/GameActivity.java
+index 24c60e9b..d60666df 100644
+--- a/android/app/src/main/java/dev/nxnative/android/GameActivity.java
++++ b/android/app/src/main/java/dev/nxnative/android/GameActivity.java
+@@ -701,6 +701,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
+         Lsfg.env(this, env);   // frame generation: the user's Lossless.dll and the settings
+         GameUpscaler.env(this, id, env);   // the Upscaler (Game settings, the in-game panel): the game's own upscaler and the present's scaling
+         env.add(CrtFilter.line(this, id));   // PEANUTS: the CRT filter (Settings › Display, Game settings, the in-game panel; CrtFilter)
++        env.add(GraphicsEnhanced.line(this, id));
+         if (Prefs.drsGame(id)) { int[] drs = Prefs.DRS[Prefs.drs(this, id)]; env.add("DM_DRS=" + drs[0] + "," + drs[1]); }   // dynamic resolution range (Prefs.DRS)
+         fpsModeAtStart = onScreen(Prefs.paceCap(this, id));   // PEANUTS: what runs, a stored 120 on a 60 Hz display runs at 60 (fps_plan_120 then starts its 60 fps mode)
+         // PEANUTS begin: a cap that starts a variant (Profile.fpsVariant: Animal Crossing: New Horizons' 60 fps speed fix) runs it only when the pack holds it complete
+@@ -1224,6 +1225,15 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
+ 
+     /** Whether the running game takes live switches (DM_CTL): the in-game panel says "applies at the next start" otherwise */
+     boolean live() { return hostRunning && runCtl != null; }
++    void graphicsEnhanced(String setting) {
++        if (!live()) return;
++        try (java.io.FileWriter writer = new java.io.FileWriter(runCtl, true)) {
++            writer.write("env " + setting + "\n");
++        } catch (IOException e) {
++            Native.note("[RED] Graphics Enhanced: the live setting could not be sent (" + e.getMessage() + ")");
++        }
++    }
++
+     boolean runStretch() { return runStretch; }
+     private static boolean runFill;   // PEANUTS: this run started with Display > Fill (the screen's own shape asked of the game), for the in-game panel's restart line
+     boolean runFill() { return runFill; }   // PEANUTS
+diff --git a/android/app/src/main/java/dev/nxnative/android/GameSettings.java b/android/app/src/main/java/dev/nxnative/android/GameSettings.java
+index 31038bb3..fbdbaffe 100644
+--- a/android/app/src/main/java/dev/nxnative/android/GameSettings.java
++++ b/android/app/src/main/java/dev/nxnative/android/GameSettings.java
+@@ -175,6 +175,9 @@ final class GameSettings {
+                 options = new Section(a, "options", "🌿", "Game options"), controls = new Section(a, "controls", "🕹️", "Controls"),
+                 advanced = new Section(a, "advanced", "🧪", "Advanced");
+         picture.info = "The in-game panel changes the upscaler and the window while the game runs; the rest applies at the next start.";
++        Section enhanced = new Section(a, "graphics_enhanced", "✨", "Graphics Enhanced");
++        enhanced.add(new Ui.Setting(a, "✨", "Profile and effects", v -> GraphicsEnhanced.show(a, id, again))
++                .value(GraphicsEnhanced.label(a, id)).chevron(a));
+         speed.info = "The in-game panel changes the frame rate cap, Hold 60 fps and Full game speed while the game runs.";
+         Profile prof = Profile.of(id);
+         if (prof == null || prof.options.stream().noneMatch(o -> o.live)) options.info = "These apply at the next start.";
+@@ -344,7 +347,7 @@ final class GameSettings {
+ 
+         options.rows.addView(dev.peanuts.mods.CheatsPage.entry(a, id, g.name, g.gameDir, g.packDir, again));   // PEANUTS: Mods & Cheats, above Companion: its page has the cheats and the Mods section (install, on/off, delete; a code mod's build with mods)
+         options.rows.addView(dev.peanuts.settings.CompanionSection.view(a, id, dev.peanuts.settings.CompanionSection.root(g.packDir)));   // PEANUTS: the Companion section (install/update/remove, second screen)
+-        Section[] all = GamePagePort.harvesting() ? new Section[] {picture, speed, options, controls, advanced} : perf ? new Section[] {picture, speed, advanced} : new Section[] {options, controls};   // Performance: what changes speed and picture; Game: the game's own options, language and controls   // PEANUTS: the page in areas takes every section's rows from one build
++        Section[] all = GamePagePort.harvesting() ? new Section[] {picture, enhanced, speed, options, controls, advanced} : perf ? new Section[] {picture, enhanced, speed, advanced} : new Section[] {options, controls};   // Performance: what changes speed and picture; Game: the game's own options, language and controls   // PEANUTS: the page in areas takes every section's rows from one build
+         View reset = recLine != null ? null : Ui.button(a, "Reset to defaults", Ui.Kind.SOFT, v -> new PadFocus.Builder(a).setTitle("Reset to defaults · " + g.name)
+                 .setMessage("The game will follow global settings. Extra environment lines are kept.")
+                 .setPositiveButton("Reset", (x, w) -> { Prefs.resetGame(a, id); again.run(); }).setNegativeButton("Cancel", null).show());
+diff --git a/android/app/src/main/java/dev/nxnative/android/GraphicsEnhanced.java b/android/app/src/main/java/dev/nxnative/android/GraphicsEnhanced.java
+new file mode 100644
+index 00000000..ae8489ae
+--- /dev/null
++++ b/android/app/src/main/java/dev/nxnative/android/GraphicsEnhanced.java
+@@ -0,0 +1,103 @@
++package dev.nxnative.android;
++
++import android.app.AlertDialog;
++import android.content.Context;
++import android.widget.Button;
++import android.widget.LinearLayout;
++
++final class GraphicsEnhanced {
++    private static final String[] PROFILES = {"Original", "Balanced", "Quality", "Cinematic", "Custom"};
++    private static final int CUSTOM = 4;
++    private static final String[] EFFECTS = {
++        "Contrast Adaptive Sharpening (CAS)", "Lightweight FXAA", "Debanding", "Adaptive bloom",
++        "Color grading", "Adaptive contrast", "Stylized detail and contours", "Cinematic color grading"
++    };
++    private static final int BALANCED = 1 | 2 | 16;
++    private static final int QUALITY = BALANCED | 4 | 8 | 32 | 64;
++    private static final int[] MASKS = {0, BALANCED, QUALITY, QUALITY | 128};
++    private static final String SWITCH = "DM_VK_GRAPHICS_ENHANCED";
++
++    private GraphicsEnhanced() {}
++
++    private static String key(String name, String titleId) {
++        return Prefs.gameKey("graphics_enhanced_" + name, titleId);
++    }
++
++    private static int profile(Context context, String titleId) {
++        int value = Prefs.of(context).getInt(key("profile", titleId), 0);
++        return value >= 0 && value < PROFILES.length ? value : 0;
++    }
++
++    static String label(Context context, String titleId) {
++        return PROFILES[profile(context, titleId)];
++    }
++
++    private static int custom(Context context, String titleId) {
++        return Prefs.of(context).getInt(key("custom", titleId), BALANCED) & 255;
++    }
++
++    static String line(Context context, String titleId) {
++        int profile = profile(context, titleId);
++        int mask = profile == CUSTOM ? custom(context, titleId) : MASKS[profile];
++        if (Prefs.of(context).getBoolean(key("compare", titleId), false)) mask |= 256;
++        if (Prefs.of(context).getBoolean(key("timing", titleId), false)) mask |= 512;
++        return SWITCH + "=" + mask;
++    }
++
++    private static void apply(Context context, String titleId, Runnable refresh) {
++        if (context instanceof GameActivity) ((GameActivity) context).graphicsEnhanced(line(context, titleId));
++        refresh.run();
++    }
++
++    static void show(Context context, String titleId, Runnable refresh) {
++        String[] options = {"Profile · " + label(context, titleId), "Custom effects", "Before / after comparison", "GPU timings in game log"};
++        new AlertDialog.Builder(context).setTitle("Graphics Enhanced")
++            .setItems(options, (dialog, row) -> {
++                if (row == 0) chooseProfile(context, titleId, refresh);
++                else if (row == 1) chooseEffects(context, titleId, refresh);
++                else chooseToggle(context, titleId, refresh, row == 2 ? "compare" : "timing", options[row]);
++            }).setNegativeButton("Close", null).show();
++    }
++
++    private static void chooseProfile(Context context, String titleId, Runnable refresh) {
++        new AlertDialog.Builder(context).setTitle("Graphics Enhanced profile")
++            .setSingleChoiceItems(PROFILES, profile(context, titleId), (dialog, value) -> {
++                Prefs.of(context).edit().putInt(key("profile", titleId), value).apply();
++                dialog.dismiss();
++                apply(context, titleId, refresh);
++            }).setNegativeButton("Cancel", null).show();
++    }
++
++    private static void chooseEffects(Context context, String titleId, Runnable refresh) {
++        boolean[] checked = new boolean[EFFECTS.length];
++        int mask = custom(context, titleId);
++        for (int i = 0; i < checked.length; ++i) checked[i] = (mask & (1 << i)) != 0;
++        new AlertDialog.Builder(context).setTitle("Custom effects")
++            .setMultiChoiceItems(EFFECTS, checked, (dialog, i, on) -> checked[i] = on)
++            .setPositiveButton("Apply Custom", (dialog, which) -> {
++                int selected = 0;
++                for (int i = 0; i < checked.length; ++i) if (checked[i]) selected |= 1 << i;
++                Prefs.of(context).edit().putInt(key("custom", titleId), selected).putInt(key("profile", titleId), CUSTOM).apply();
++                apply(context, titleId, refresh);
++            }).setNegativeButton("Cancel", null).show();
++    }
++
++    private static void chooseToggle(Context context, String titleId, Runnable refresh, String name, String title) {
++        String key = key(name, titleId);
++        boolean enabled = Prefs.of(context).getBoolean(key, false);
++        new AlertDialog.Builder(context).setTitle(title)
++            .setSingleChoiceItems(new String[]{"Off", "On"}, enabled ? 1 : 0, (dialog, value) -> {
++                Prefs.of(context).edit().putBoolean(key, value == 1).apply();
++                dialog.dismiss();
++                apply(context, titleId, refresh);
++            }).setNegativeButton("Cancel", null).show();
++    }
++
++    static void row(Context context, LinearLayout box, String titleId) {
++        Button button = new Button(context);
++        button.setText(label(context, titleId));
++        button.setAllCaps(false);
++        button.setOnClickListener(view -> show(context, titleId, () -> button.setText(label(context, titleId))));
++        box.addView(button);
++    }
++}
+diff --git a/android/app/src/main/java/dev/nxnative/android/SidePanel.java b/android/app/src/main/java/dev/nxnative/android/SidePanel.java
+index 7eefbe95..cee31cf6 100644
+--- a/android/app/src/main/java/dev/nxnative/android/SidePanel.java
++++ b/android/app/src/main/java/dev/nxnative/android/SidePanel.java
+@@ -518,6 +518,10 @@ final class SidePanel extends FrameLayout {
+         head("CRT filter");   // PEANUTS: CrtFilter, live
+         CrtFilter.rows(act, box, game());
+ 
++        head("Graphics Enhanced");
++        GraphicsEnhanced.row(act, box, game());
++        if (act instanceof GameActivity && !((GameActivity) act).live()) note("Applies at the next start.");
++
+         head("Overlay");
+         Overlay.rows(act, box, null);
+         dev.peanuts.overlay.HudSettings.rows(act, box);   // PEANUTS: overlay style and preset
+diff --git a/android/app/src/main/java/dev/peanuts/ui/GameAreas.java b/android/app/src/main/java/dev/peanuts/ui/GameAreas.java
+index cd7ef2f1..e4a14f78 100644
+--- a/android/app/src/main/java/dev/peanuts/ui/GameAreas.java
++++ b/android/app/src/main/java/dev/peanuts/ui/GameAreas.java
+@@ -75,6 +75,7 @@ public final class GameAreas {
+         group(GRAPHICS, "Picture", "Resolution", "resolution", "Window", "window", "3D scene", "scene", "Upscaling quality", "pie", "Graphics quality", "quality",
+                 "Console mode", "docked", "Resolution scale", "scale", "Upscaler", "upscale", "Motion clarity", "clarity", "Sharpness", "contrast",
+                 "Temporal sharpness", "contrast", "FSR sharpness", "contrast", "Display", "display", "Aspect ratio", "aspect");
++        group(GRAPHICS, "Graphics Enhanced", "Profile and effects", "contrast");
+         group(GRAPHICS, "Speed", "Frame rate cap", "gauge", "Hold 60 fps", "lock", "Full game speed", "fast-forward", "Dynamic resolution", "dynamic");
+         group(OPTIONS, "Game options", "Switch 2 Edition", "cartridge", "Full vegetation", "leaf", "Hidden layers off", "layers", "Cheats", "mods",
+                 "Cheat files", "folder", "Link Play", "link", "Game language", "language", "Time of day", "sun", "amiibo", "amiibo");
+diff --git a/dm/games/010003F003A34000/README.md b/dm/games/010003F003A34000/README.md
+index aa53a1f1..fdd70e21 100644
+--- a/dm/games/010003F003A34000/README.md
++++ b/dm/games/010003F003A34000/README.md
+@@ -50,6 +50,8 @@ From the survey, before any rewrite:
+ 
+ ## Found on this game
+ 
++- Open: [Graphics Enhanced at the Android present](../../../docs/reference/rendering.md#graphics-enhanced-at-the-android-present), with the Galaxy Z Fold 8 as the target for a visual comparison and timings on Qualcomm and Turnip.
++
+ - Resolved (2026-11-20): on Qualcomm's driver (676.53, AYN Thor) every model of the new-game intro drew as a black silhouette, the title screen lacked its 3D characters and Oak's lab was black under the 2D interface, while Turnip T30 drew them. The lab's scene target (1280x720 B10G11R11) held 0 in every pixel with the same draw state and the same sampled textures as on Turnip; the lit pass follows the 2048x2048 shadow-map pass with the same depth state (test, write, `LESS`), so the replay set no depth state in it, and the driver does not keep it across passes. Fixed for every driver in the host (Turnip unchanged): [Depth and stencil state lost at a new render pass on Qualcomm's driver](../../../docs/reference/rendering.md#depth-and-stencil-state-lost-at-a-new-render-pass-on-qualcomms-driver-android). Checked in the title and the lab.
+ - The game sets `hid supported controller styles 0x5a` on the device, as read from the code; player 1 plays on the Handheld npad. The phone's gyroscope reaches the six-axis sensor (218 samples a second).
+ - The survey warns that SDK 5 differs from the host's SDK 16 object sizes (`docs/reference/nvn-objects.md`); other SDK 4 and 5 games play (Mario Kart 8 Deluxe 4.4.0, Resident Evil 4 5.4.0).
+diff --git a/dm/gfx/vk_android/enhanced/enhanced.frag b/dm/gfx/vk_android/enhanced/enhanced.frag
+new file mode 100644
+index 00000000..e0955af7
+--- /dev/null
++++ b/dm/gfx/vk_android/enhanced/enhanced.frag
+@@ -0,0 +1,115 @@
++#version 450
++
++layout(set = 0, binding = 0) uniform sampler2D picture;
++layout(location = 0) out vec4 outputColor;
++layout(push_constant) uniform Settings {
++    ivec2 size;
++    ivec2 splitAxis;
++    uint effects;
++    int originX;
++    int originY;
++} settings;
++
++const uint CAS = 1u;
++const uint FXAA = 2u;
++const uint DEBAND = 4u;
++const uint BLOOM = 8u;
++const uint GRADE = 16u;
++const uint CONTRAST = 32u;
++const uint DETAIL = 64u;
++const uint CINEMATIC_GRADE = 128u;
++const uint COMPARE = 256u;
++
++bool enabled(uint effect) { return (settings.effects & effect) != 0u; }
++float luma(vec3 color) { return dot(color, vec3(0.299, 0.587, 0.114)); }
++
++vec4 samplePicture(vec2 pixel) {
++    return textureLod(picture, clamp(pixel, vec2(0.5), vec2(settings.size) - 0.5) / vec2(settings.size), 0.0);
++}
++
++vec3 highlights(vec3 color, float threshold) {
++    return color * smoothstep(threshold, 1.0, luma(color));
++}
++
++void main() {
++    vec2 pixel = gl_FragCoord.xy - vec2(settings.originX, settings.originY);
++    vec4 original = samplePicture(pixel);
++    float split = dot(pixel - vec2(settings.size) * 0.5, vec2(settings.splitAxis));
++    if (enabled(COMPARE) && split < 0.0) {
++        outputColor = original;
++        return;
++    }
++
++    vec3 center = original.rgb;
++    vec3 color = center;
++    float light = luma(center);
++    if (enabled(CAS | FXAA | DETAIL | CONTRAST)) {
++        vec3 left = samplePicture(pixel + vec2(-1, 0)).rgb;
++        vec3 right = samplePicture(pixel + vec2(1, 0)).rgb;
++        vec3 up = samplePicture(pixel + vec2(0, -1)).rgb;
++        vec3 down = samplePicture(pixel + vec2(0, 1)).rgb;
++        float west = luma(left), east = luma(right), north = luma(up), south = luma(down);
++        float low = min(light, min(min(west, east), min(north, south)));
++        float high = max(light, max(max(west, east), max(north, south)));
++        float range = high - low;
++        float smoothing = 0.0;
++        if (enabled(FXAA) && range > max(0.041, high * 0.12)) {
++            // Follow the luminance edge and reject samples that leave its local range.
++            vec2 gradient = vec2(east - west, south - north);
++            vec2 tangent = vec2(-gradient.y, gradient.x);
++            tangent /= max(max(abs(tangent.x), abs(tangent.y)), 0.01);
++            vec3 along = (samplePicture(pixel + tangent * 0.75).rgb +
++                          samplePicture(pixel - tangent * 0.75).rgb) * 0.5;
++            float alongLight = luma(along);
++            if (alongLight >= low && alongLight <= high) {
++                smoothing = 0.65 * smoothstep(0.01, 0.14, length(gradient));
++                color = mix(color, along, smoothing);
++            }
++        }
++        vec3 neighbors = left + right + up + down;
++        if (enabled(CAS)) {
++            vec3 minColor = min(center, min(min(left, right), min(up, down)));
++            vec3 maxColor = max(center, max(max(left, right), max(up, down)));
++            vec3 room = clamp(min(minColor, 1.0 - maxColor) / max(maxColor, vec3(0.001)), 0.0, 1.0);
++            vec3 weight = -0.13 * sqrt(room) * (1.0 - smoothing);
++            vec3 sharpened = (center + weight * neighbors) / (1.0 + 4.0 * weight);
++            color += clamp(sharpened - center, -0.045, 0.045);
++        }
++        if (enabled(DETAIL)) {
++            float detail = light - luma(neighbors * 0.25);
++            float edge = smoothstep(0.025, 0.16, range) * (1.0 - smoothstep(0.30, 0.60, range));
++            color += clamp(detail * edge * (1.0 - smoothing) * 0.28, -0.028, 0.028);
++        }
++        if (enabled(CONTRAST))
++            color += (light - 0.5) * (light * (1.0 - light)) * 0.28 * (1.0 - smoothstep(0.08, 0.35, range));
++    }
++
++    if (enabled(DEBAND)) {
++        float noise = fract(52.9829189 * fract(dot(floor(pixel), vec2(0.06711056, 0.00583715))));
++        vec2 offset = noise < 0.5 ? vec2(3, 2) : vec2(-2, 3);
++        vec3 a = samplePicture(pixel - offset).rgb;
++        vec3 b = samplePicture(pixel + offset).rgb;
++        vec3 delta = max(abs(a - center), abs(b - center));
++        float flatWeight = 1.0 - smoothstep(0.006, 0.025, max(delta.r, max(delta.g, delta.b)));
++        color += flatWeight * (((a + b) * 0.5 - center) * 0.65 + (noise - 0.5) / 255.0);
++    }
++    if (enabled(BLOOM)) {
++        float threshold = mix(0.69, 0.87, light);
++        vec3 glow = highlights(samplePicture(pixel + vec2(5, 2)).rgb, threshold)
++                  + highlights(samplePicture(pixel + vec2(-2, 5)).rgb, threshold)
++                  + highlights(samplePicture(pixel + vec2(-5, -2)).rgb, threshold)
++                  + highlights(samplePicture(pixel + vec2(2, -5)).rgb, threshold);
++        color += glow * (0.025 * (1.0 - light));
++    }
++    if (enabled(GRADE | CINEMATIC_GRADE)) {
++        bool cinematic = enabled(CINEMATIC_GRADE);
++        float tone = clamp(luma(color), 0.0, 1.0);
++        color = mix(vec3(tone), color, cinematic ? 1.065 : 1.025);
++        if (cinematic) {
++            color += vec3(-0.010, 0.002, 0.012) * (1.0 - smoothstep(0.0, 0.55, tone));
++            color += vec3(0.015, 0.006, -0.010) * smoothstep(0.42, 0.95, tone);
++        }
++    }
++    if (enabled(COMPARE) && split < 1.0) color = vec3(0.85);
++    outputColor = vec4(clamp(color, 0.0, 1.0), original.a);
++}
+diff --git a/dm/gfx/vk_android/vka_ctl.c b/dm/gfx/vk_android/vka_ctl.c
+index 10e907bb..e79a4cc0 100644
+--- a/dm/gfx/vk_android/vka_ctl.c
++++ b/dm/gfx/vk_android/vka_ctl.c
+@@ -70,6 +70,7 @@ static const char *const g_live[] = {"DM_VK_TABLE_PREMAKE", /* PEANUTS: a table'
+                                      "DM_VK_NANSCAN_DUMP", "DM_VK_TEX_STATS", "DM_VK_TEX_STATS_LINES", "DM_VK_TEX_STATS_DRAWS", "DM_VK_TEX_STATS_TABLE", "DM_VK_RT_LOG", "DM_VK_RT_LOG_LINES", "DM_VK_VB_FILTER", "DM_VK_ENC_BATCH", "DM_VK_ENC_SPIN", "DM_VK_BAR_KEEP", "DM_VK_BLEND_COPY" /* PEANUTS */, "DM_VK_DRV_MEMO", "DM_VK_PUSH_DELTA", "DM_VK_UPLOAD_MT", "DM_VK_UPLOAD_MT_MIN",
+                                      "DM_LSFG", "DM_LSFG_MULT", "DM_LSFG_TARGET", "DM_LSFG_FLOW", "DM_VK_DISPATCH_ORDER",
+                                      "DM_VK_NDSR", "DM_VK_NDSR_SHARP", "DM_VK_NDSR_INPUT", "DM_VK_PRESENT_NEAREST", "DM_VK_CRT", "DM_VK_CRT_LINES", /* PEANUTS: the CRT filter (vka_present.c crt_copy) */
++                                     "DM_VK_GRAPHICS_ENHANCED",
+                                      "DM_VK_PRESENT_SGSR", /* PEANUTS: SGSR 1 as the present's scaling step (vka_present.c sgsr_copy) */ NULL};   // (the Upscaler: the in-game panel sends the first, second and fourth)
+ static int in(const char *const *t, const char *k) { for (; *t; t++) if (!strcmp(*t, k)) return 1; return 0; }
+ 
+diff --git a/dm/gfx/vk_android/vka_present.c b/dm/gfx/vk_android/vka_present.c
+index 48e060e3..5abf0cd5 100644
+--- a/dm/gfx/vk_android/vka_present.c
++++ b/dm/gfx/vk_android/vka_present.c
+@@ -14,6 +14,7 @@
+ #include "../nvn/nvn_mtl.h"
+ #include "vka_present_rot.h"
+ #include "vka_present_fsr.h"
++#include "vka_present_enhanced_spv.h"
+ #include "vka_present_crt.h"   // PEANUTS: the CRT look
+ #include "vka_present_sgsr.h"  // PEANUTS: SGSR 1 as the present's scaling step
+ #if __has_include("game_profile.h")
+@@ -449,9 +450,10 @@ static void letterbox_turn(int dx, int dy, int dw, int dh, VkViewport *v, int m[
+     }
+ }
+ // One covering-triangle pass of pipe into the viewport v of swapchain image idx, the rest cleared black (the bars), the image left ready to present
+-static void onepass_draw(VkCommandBuffer cb, uint32_t idx, VkPipeline pipe, VkPipelineLayout lay, VkDescriptorSet set, const void *pc, uint32_t pcsize, const VkViewport *v) {
++static void onepass_draw_from(VkCommandBuffer cb, uint32_t idx, VkPipeline pipe, VkPipelineLayout lay, VkDescriptorSet set,
++                              const void *pc, uint32_t pcsize, const VkViewport *v, VkImageLayout from) {
+     VkRect2D sc = {{0, 0}, g_ext};
+-    vka_img_barrier(cb, g_simg[idx], VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
++    vka_img_barrier(cb, g_simg[idx], VK_IMAGE_ASPECT_COLOR_BIT, from, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
+     VkRenderingAttachmentInfo ca = {VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO, .imageView = g_sview[idx], .imageLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+         .loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR, .storeOp = VK_ATTACHMENT_STORE_OP_STORE, .clearValue = {.color = {{0, 0, 0, 1}}}};   // the bars
+     VkRenderingInfo ri = {VK_STRUCTURE_TYPE_RENDERING_INFO, .renderArea = sc, .layerCount = 1, .colorAttachmentCount = 1, .pColorAttachments = &ca};
+@@ -466,6 +468,13 @@ static void onepass_draw(VkCommandBuffer cb, uint32_t idx, VkPipeline pipe, VkPi
+     vka_img_barrier(cb, g_simg[idx], VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+ }
+ 
++static void onepass_draw(VkCommandBuffer cb, uint32_t idx, VkPipeline pipe, VkPipelineLayout lay, VkDescriptorSet set,
++                         const void *pc, uint32_t pcsize, const VkViewport *v) {
++    onepass_draw_from(cb, idx, pipe, lay, set, pc, pcsize, v, VK_IMAGE_LAYOUT_UNDEFINED);
++}
++
++#include "vka_present_enhanced.inc"
++
+ // ---------- The CRT look: the picture drawn into the letterbox as a CRT shows it (vka_present_crt.h, crt/crt.frag) ---------- PEANUTS
+ // DM_VK_CRT (live; the launcher's Display › CRT filter): 0 off, 1 scanlines, 2 a flat CRT (scanlines, an aperture-grille mask, a light vignette), 3 a curved CRT,
+ // 4 a handheld LCD's dot matrix, 5 an LCD's subpixel columns (LCD3x) (DM_VK_CRT_LINES is then their rows of cells).
+@@ -754,6 +763,7 @@ static void ovl_draw(VkCommandBuffer cb, unsigned k, uint32_t idx) {
+ static void swap_destroy(int surface_too) {
+     if (!V.dev) return;
+     vka_queue_idle();
++    if (surface_too) for (unsigned k = 0; k < NFRAME; k++) enhanced_free(k);
+     if (surface_too) for (unsigned k = 0; k < NFRAME; k++) fsr_free(k);   // the window is gone (the queue is idle); a new one makes them at its own size
+     for (int i = 0; i < NFRAME; i++) if (g_fr[i].held) { vka_tex_drop(g_fr[i].held); g_fr[i].held = NULL; }
+     for (uint32_t i = 0; i < g_nimg; i++) {
+@@ -778,6 +788,15 @@ static int swap_create(void) {
+     if (ext.width == UINT32_MAX) ext = (VkExtent2D){(uint32_t)ANativeWindow_getWidth(g_win), (uint32_t)ANativeWindow_getHeight(g_win)};
+     VkSurfaceTransformFlagBitsKHR pre = caps.supportedTransforms & VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR ? VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR : caps.currentTransform;
+     VkImageUsageFlags usage = VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
++    // Request readback capability at creation so the optional filter can be enabled live.
++    VkFormatProperties post_format;
++    vk.vkGetPhysicalDeviceFormatProperties(V.pd, pick.format, &post_format);
++    g_enhanced_transfer = (caps.supportedUsageFlags & VK_IMAGE_USAGE_TRANSFER_SRC_BIT) &&
++        pick.colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR &&
++        (pick.format == VK_FORMAT_R8G8B8A8_UNORM || pick.format == VK_FORMAT_B8G8R8A8_UNORM) &&
++        (post_format.optimalTilingFeatures & VK_FORMAT_FEATURE_SAMPLED_IMAGE_FILTER_LINEAR_BIT) &&
++        (post_format.optimalTilingFeatures & VK_FORMAT_FEATURE_TRANSFER_DST_BIT);
++    if (g_enhanced_transfer) usage |= VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
+     // Pre-rotation: the surface's own rotation, when the swapchain can take it and the rotated copy is ready
+     if (rot_rotates(caps.currentTransform) && (caps.supportedTransforms & caps.currentTransform) && (caps.supportedUsageFlags & VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT)
+         && rot_wanted() && rot_ready(pick.format)) pre = caps.currentTransform;
+@@ -951,6 +970,9 @@ static int present_one(const pq_item *it) {
+     int rb = atomic_load_explicit(&vka_rb_on, memory_order_relaxed);
+     if (rb) vka_rb_poll(g_fr[k].fence, rb_fw);
+     if (g_fr[k].held) { vka_tex_drop(g_fr[k].held); g_fr[k].held = NULL; }
++    unsigned enhanced = (unsigned)VKA_ENV("DM_VK_GRAPHICS_ENHANCED", 0) & (ENHANCED_EFFECTS | ENHANCED_COMPARE | ENHANCED_TIMING);
++    enhanced_timing_poll(k, rb_fw);
++    if (!(enhanced & ENHANCED_EFFECTS) && g_enhanced.frames[k].width) enhanced_free(k);
+     if (g_fsr.mid[k] && !fsr_wanted()) fsr_free(k);   // FSR switched off live: frame k's fence is signalled, so its intermediate image is no longer read
+     uint32_t idx; uint64_t t0 = now_ns();
+     VkResult r = vk.vkAcquireNextImageKHR(V.dev, g_swap, 1000000000ull, g_fr[k].acq, VK_NULL_HANDLE, &idx);
+@@ -1032,7 +1054,10 @@ static int present_one(const pq_item *it) {
+         vk.vkCmdBlitImage(cb, im->img, VK_IMAGE_LAYOUT_GENERAL, g_simg[idx], VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &b,
+                           (fp.optimalTilingFeatures & VK_FORMAT_FEATURE_SAMPLED_IMAGE_FILTER_LINEAR_BIT) && !VKA_ENV("DM_VK_PRESENT_NEAREST", 0) ? VK_FILTER_LINEAR : VK_FILTER_NEAREST);
+     } else if (im && !blit) VRED_ONCE("window texture serial %llu (format %#x) cannot be blitted to the swapchain: presented black", (unsigned long long)im->serial, im->d.format);
+-    if (blit >= 0) vka_img_barrier(cb, g_simg[idx], VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
++    int enhanced_drawn = (enhanced & ENHANCED_EFFECTS) && im && blit &&
++        enhanced_copy(cb, k, idx, enhanced, blit < 0 ? VK_IMAGE_LAYOUT_PRESENT_SRC_KHR : VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, dx, dy, dw, dh);
++    if (blit >= 0 && !enhanced_drawn)
++        vka_img_barrier(cb, g_simg[idx], VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+     ovl_draw(cb, k, idx);   // the launcher's overlay over the picture (generated frames too)
+     if (!it->src) vka_ctl_shot_record(cb, im, g_pfmt, cx, cy, cw, ch);   // the game's own frames only
+     if (rb) vka_rb_record(cb);   // PEANUTS: texture readback: a companion's queued copies ride in this command buffer (above)
+diff --git a/dm/gfx/vk_android/vka_present_enhanced.inc b/dm/gfx/vk_android/vka_present_enhanced.inc
+new file mode 100644
+index 00000000..951f27cb
+--- /dev/null
++++ b/dm/gfx/vk_android/vka_present_enhanced.inc
+@@ -0,0 +1,193 @@
++// Included by vka_present.c. Reuse its fullscreen triangle and present-frame fences.
++// The low byte selects shader effects. The next two bits select comparison and timing.
++enum { ENHANCED_EFFECTS = 255, ENHANCED_COMPARE = 256, ENHANCED_TIMING = 512 };
++static struct {
++    int state;
++    VkFormat fmt;
++    VkPipeline pipe;
++    VkPipelineLayout layout;
++    VkDescriptorSetLayout dsl;
++    VkDescriptorPool pool;
++    VkDescriptorSet sets[NFRAME];
++    VkSampler sampler;
++    struct {
++        VkImage image;
++        VkImageView view;
++        VkDeviceMemory memory;
++        uint32_t width, height;
++        VkFormat format;
++    } frames[NFRAME];
++} g_enhanced;
++
++static struct {
++    int initialized;
++    uint32_t bits;
++    VkQueryPool pool;
++    PFN_vkCmdWriteTimestamp write;
++    PFN_vkCmdResetQueryPool reset;
++    PFN_vkGetQueryPoolResults get;
++    unsigned pending[NFRAME];
++    unsigned sequence;
++} g_enhanced_timing;
++
++static int enhanced_timing_ready(void) {
++    if (g_enhanced_timing.initialized) return g_enhanced_timing.pool != VK_NULL_HANDLE;
++    g_enhanced_timing.initialized = 1;
++    uint32_t count = 0;
++    vk.vkGetPhysicalDeviceQueueFamilyProperties(V.pd, &count, NULL);
++    if (V.qf >= count) return 0;
++    VkQueueFamilyProperties *props = calloc(count, sizeof *props);
++    if (!props) return 0;
++    vk.vkGetPhysicalDeviceQueueFamilyProperties(V.pd, &count, props);
++    g_enhanced_timing.bits = props[V.qf].timestampValidBits;
++    free(props);
++    if (!g_enhanced_timing.bits || V.props.limits.timestampPeriod <= 0) return 0;
++    g_enhanced_timing.write = (PFN_vkCmdWriteTimestamp)vk.vkGetDeviceProcAddr(V.dev, "vkCmdWriteTimestamp");
++    g_enhanced_timing.reset = (PFN_vkCmdResetQueryPool)vk.vkGetDeviceProcAddr(V.dev, "vkCmdResetQueryPool");
++    g_enhanced_timing.get = (PFN_vkGetQueryPoolResults)vk.vkGetDeviceProcAddr(V.dev, "vkGetQueryPoolResults");
++    PFN_vkCreateQueryPool create = (PFN_vkCreateQueryPool)vk.vkGetDeviceProcAddr(V.dev, "vkCreateQueryPool");
++    VkQueryPoolCreateInfo info = {VK_STRUCTURE_TYPE_QUERY_POOL_CREATE_INFO, .queryType = VK_QUERY_TYPE_TIMESTAMP, .queryCount = 2 * NFRAME};
++    VkQueryPool pool;
++    if (!g_enhanced_timing.write || !g_enhanced_timing.reset || !g_enhanced_timing.get || !create ||
++        create(V.dev, &info, NULL, &pool) != VK_SUCCESS) return 0;
++    g_enhanced_timing.pool = pool;
++    return 1;
++}
++
++static void enhanced_timing_poll(unsigned slot, VkResult fence) {
++    unsigned settings = g_enhanced_timing.pending[slot];
++    g_enhanced_timing.pending[slot] = 0;
++    if (!settings || fence != VK_SUCCESS) return;
++    uint64_t times[2];
++    if (g_enhanced_timing.get(V.dev, g_enhanced_timing.pool, 2 * slot, 2, sizeof times,
++                              times, sizeof times[0], VK_QUERY_RESULT_64_BIT) != VK_SUCCESS) return;
++    uint64_t mask = UINT64_MAX >> (64 - g_enhanced_timing.bits);
++    double ms = ((times[1] - times[0]) & mask) * (double)V.props.limits.timestampPeriod / 1e6;
++    VLOG("Graphics Enhanced GPU: %.3f ms, effects %#x, copy and filter at %ux%u", ms, settings,
++         g_enhanced.frames[slot].width, g_enhanced.frames[slot].height);
++}
++
++static void enhanced_free(unsigned slot) {
++    if (g_enhanced.frames[slot].view) vk.vkDestroyImageView(V.dev, g_enhanced.frames[slot].view, NULL);
++    if (g_enhanced.frames[slot].image) vk.vkDestroyImage(V.dev, g_enhanced.frames[slot].image, NULL);
++    if (g_enhanced.frames[slot].memory) vk.vkFreeMemory(V.dev, g_enhanced.frames[slot].memory, NULL);
++    memset(&g_enhanced.frames[slot], 0, sizeof g_enhanced.frames[slot]);
++    g_enhanced_timing.pending[slot] = 0;
++}
++
++static int enhanced_ready(VkFormat format) {
++    if (g_enhanced.state < 0) return 0;
++    if (!g_enhanced.state) {
++        if (!rk_load()) return 0;
++        VkDescriptorSetLayoutBinding binding = {0, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1, VK_SHADER_STAGE_FRAGMENT_BIT, NULL};
++        VkDescriptorSetLayoutCreateInfo dsl = {VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO, .bindingCount = 1, .pBindings = &binding};
++        VkPushConstantRange push = {VK_SHADER_STAGE_FRAGMENT_BIT, 0, 7 * sizeof(uint32_t)};
++        VkPipelineLayoutCreateInfo layout = {VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO, .setLayoutCount = 1, .pSetLayouts = &g_enhanced.dsl,
++                                             .pushConstantRangeCount = 1, .pPushConstantRanges = &push};
++        VkDescriptorPoolSize size = {VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, NFRAME};
++        VkDescriptorPoolCreateInfo pool = {VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO, .maxSets = NFRAME, .poolSizeCount = 1, .pPoolSizes = &size};
++        VkSamplerCreateInfo sampler = {VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO, .magFilter = VK_FILTER_LINEAR, .minFilter = VK_FILTER_LINEAR,
++                                       .addressModeU = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE, .addressModeV = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE};
++        VkDescriptorSetLayout layouts[NFRAME];
++        VkResult result = vk.vkCreateDescriptorSetLayout(V.dev, &dsl, NULL, &g_enhanced.dsl);
++        for (unsigned i = 0; i < NFRAME; ++i) layouts[i] = g_enhanced.dsl;
++        if (!result) result = rk.vkCreatePipelineLayout(V.dev, &layout, NULL, &g_enhanced.layout);
++        if (!result) result = vk.vkCreateDescriptorPool(V.dev, &pool, NULL, &g_enhanced.pool);
++        VkDescriptorSetAllocateInfo alloc = {VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO, .descriptorPool = g_enhanced.pool,
++                                             .descriptorSetCount = NFRAME, .pSetLayouts = layouts};
++        if (!result) result = vk.vkAllocateDescriptorSets(V.dev, &alloc, g_enhanced.sets);
++        if (!result) result = vk.vkCreateSampler(V.dev, &sampler, NULL, &g_enhanced.sampler);
++        if (result) {
++            g_enhanced.state = -1;
++            VRED("Graphics Enhanced: Vulkan descriptor setup failed (%d)", result);
++            return 0;
++        }
++        g_enhanced.state = 1;
++    }
++    if (g_enhanced.fmt != format) {
++        if (g_enhanced.pipe) {
++            vka_queue_idle();
++            rk.vkDestroyPipeline(V.dev, g_enhanced.pipe, NULL);
++        }
++        g_enhanced.pipe = fsr_pipe_lay(vka_enhanced_frag, sizeof vka_enhanced_frag, format, g_enhanced.layout, "Graphics Enhanced");
++        g_enhanced.fmt = format;
++    }
++    return g_enhanced.pipe != VK_NULL_HANDLE;
++}
++
++static int enhanced_image(unsigned slot, uint32_t width, uint32_t height) {
++    if (g_enhanced.frames[slot].width == width && g_enhanced.frames[slot].height == height &&
++        g_enhanced.frames[slot].format == g_swap_fmt) return g_enhanced.frames[slot].view != VK_NULL_HANDLE;
++    enhanced_free(slot);
++    VkImageCreateInfo image = {VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO, .imageType = VK_IMAGE_TYPE_2D, .format = g_swap_fmt,
++                                .extent = {width, height, 1}, .mipLevels = 1, .arrayLayers = 1, .samples = VK_SAMPLE_COUNT_1_BIT,
++                                .tiling = VK_IMAGE_TILING_OPTIMAL, .usage = VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT};
++    VkResult result = vk.vkCreateImage(V.dev, &image, NULL, &g_enhanced.frames[slot].image);
++    VkMemoryRequirements req = {0};
++    if (!result) vk.vkGetImageMemoryRequirements(V.dev, g_enhanced.frames[slot].image, &req);
++    VkMemoryAllocateInfo alloc = {VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO, .allocationSize = req.size,
++                                  .memoryTypeIndex = vka_mem_type(req.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, 0)};
++    if (!result && alloc.memoryTypeIndex == UINT32_MAX) result = VK_ERROR_OUT_OF_DEVICE_MEMORY;
++    if (!result) result = vk.vkAllocateMemory(V.dev, &alloc, NULL, &g_enhanced.frames[slot].memory);
++    if (!result) result = vk.vkBindImageMemory(V.dev, g_enhanced.frames[slot].image, g_enhanced.frames[slot].memory, 0);
++    VkImageViewCreateInfo view = {VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO, .image = g_enhanced.frames[slot].image, .viewType = VK_IMAGE_VIEW_TYPE_2D,
++                                  .format = g_swap_fmt, .subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1}};
++    if (!result) result = vk.vkCreateImageView(V.dev, &view, NULL, &g_enhanced.frames[slot].view);
++    if (result) {
++        enhanced_free(slot);
++        VRED_ONCE("Graphics Enhanced: intermediate image allocation failed (%d)", result);
++    }
++    // An allocation failure stays cached until this rectangle changes or the filter is reset.
++    g_enhanced.frames[slot].width = width;
++    g_enhanced.frames[slot].height = height;
++    g_enhanced.frames[slot].format = g_swap_fmt;
++    if (result) return 0;
++    VkDescriptorImageInfo info = {g_enhanced.sampler, g_enhanced.frames[slot].view, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL};
++    VkWriteDescriptorSet write = {VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET, .dstSet = g_enhanced.sets[slot], .descriptorCount = 1,
++                                  .descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, .pImageInfo = &info};
++    vk.vkUpdateDescriptorSets(V.dev, 1, &write, 0, NULL);
++    return 1;
++}
++
++static int g_enhanced_transfer;
++static int enhanced_copy(VkCommandBuffer cb, unsigned slot, uint32_t idx, unsigned settings,
++                         VkImageLayout from, int dx, int dy, int dw, int dh) {
++    if (!g_enhanced_transfer || !g_sview[idx]) {
++        VRED_ONCE("Graphics Enhanced: swapchain does not support the filter");
++        return 0;
++    }
++    if (dw <= 0 || dh <= 0 || !enhanced_ready(g_swap_fmt)) return 0;
++    VkViewport viewport;
++    int transform[6];
++    letterbox_turn(dx, dy, dw, dh, &viewport, transform);
++    int32_t x = (int32_t)viewport.x, y = (int32_t)viewport.y;
++    uint32_t width = (uint32_t)viewport.width, height = (uint32_t)viewport.height;
++    if (x < 0 || y < 0 || x + width > g_ext.width || y + height > g_ext.height ||
++        !enhanced_image(slot, width, height)) return 0;
++
++    int timed = (settings & ENHANCED_TIMING) && g_enhanced_timing.sequence++ % 60 == 0;
++    if (timed && !enhanced_timing_ready()) {
++        VRED_ONCE("Graphics Enhanced: GPU timestamps unavailable");
++        timed = 0;
++    }
++    if (timed) {
++        g_enhanced_timing.reset(cb, g_enhanced_timing.pool, 2 * slot, 2);
++        g_enhanced_timing.write(cb, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, g_enhanced_timing.pool, 2 * slot);
++    }
++    VkImage copy = g_enhanced.frames[slot].image;
++    vka_img_barrier(cb, g_simg[idx], VK_IMAGE_ASPECT_COLOR_BIT, from, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
++    vka_img_barrier(cb, copy, VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
++    VkImageSubresourceLayers color = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1};
++    VkImageCopy region = {color, {x, y, 0}, color, {0, 0, 0}, {width, height, 1}};
++    vk.vkCmdCopyImage(cb, g_simg[idx], VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, copy, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &region);
++    vka_img_barrier(cb, copy, VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
++
++    int32_t push[] = {(int32_t)width, (int32_t)height, transform[0], transform[2], (int32_t)(settings & (ENHANCED_EFFECTS | ENHANCED_COMPARE)), x, y};
++    onepass_draw_from(cb, idx, g_enhanced.pipe, g_enhanced.layout, g_enhanced.sets[slot], push, sizeof push, &viewport,
++                      VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
++    if (timed) {
++        g_enhanced_timing.write(cb, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, g_enhanced_timing.pool, 2 * slot + 1);
++        g_enhanced_timing.pending[slot] = settings;
++    }
++    return 1;
++}
+diff --git a/dm/gfx/vk_android/vka_present_enhanced_spv.h b/dm/gfx/vk_android/vka_present_enhanced_spv.h
+new file mode 100644
+index 00000000..1f2ff4cd
+--- /dev/null
++++ b/dm/gfx/vk_android/vka_present_enhanced_spv.h
+@@ -0,0 +1,610 @@
++// Generated from enhanced/enhanced.frag with NDK glslc -O --target-env=vulkan1.1 -mfmt=num.
++#pragma once
++#include <stdint.h>
++static const uint32_t vka_enhanced_frag[] = {
++0x07230203,0x00010300,0x000d000a,0x00000414,
++0x00000000,0x00020011,0x00000001,0x0006000b,
++0x00000001,0x4c534c47,0x6474732e,0x3035342e,
++0x00000000,0x0003000e,0x00000000,0x00000001,
++0x0007000f,0x00000004,0x00000004,0x6e69616d,
++0x00000000,0x0000005c,0x00000084,0x00030010,
++0x00000004,0x00000007,0x00050048,0x00000023,
++0x00000000,0x00000023,0x00000000,0x00050048,
++0x00000023,0x00000001,0x00000023,0x00000008,
++0x00050048,0x00000023,0x00000002,0x00000023,
++0x00000010,0x00050048,0x00000023,0x00000003,
++0x00000023,0x00000014,0x00050048,0x00000023,
++0x00000004,0x00000023,0x00000018,0x00030047,
++0x00000023,0x00000002,0x00040047,0x0000003b,
++0x00000022,0x00000000,0x00040047,0x0000003b,
++0x00000021,0x00000000,0x00040047,0x0000005c,
++0x0000000b,0x0000000f,0x00040047,0x00000084,
++0x0000001e,0x00000000,0x00020013,0x00000002,
++0x00030021,0x00000003,0x00000002,0x00040015,
++0x00000006,0x00000020,0x00000000,0x00020014,
++0x00000008,0x00030016,0x0000000d,0x00000020,
++0x00040017,0x0000000e,0x0000000d,0x00000003,
++0x00040017,0x00000014,0x0000000d,0x00000002,
++0x00040017,0x00000016,0x0000000d,0x00000004,
++0x00040015,0x00000021,0x00000020,0x00000001,
++0x00040017,0x00000022,0x00000021,0x00000002,
++0x0007001e,0x00000023,0x00000022,0x00000022,
++0x00000006,0x00000021,0x00000021,0x00040020,
++0x00000024,0x00000009,0x00000023,0x0004003b,
++0x00000024,0x00000025,0x00000009,0x0004002b,
++0x00000021,0x00000026,0x00000002,0x00040020,
++0x00000027,0x00000009,0x00000006,0x0004002b,
++0x00000006,0x0000002c,0x00000000,0x0004002b,
++0x0000000d,0x00000031,0x3e991687,0x0004002b,
++0x0000000d,0x00000032,0x3f1645a2,0x0004002b,
++0x0000000d,0x00000033,0x3de978d5,0x0006002c,
++0x0000000e,0x00000034,0x00000031,0x00000032,
++0x00000033,0x00090019,0x00000038,0x0000000d,
++0x00000001,0x00000000,0x00000000,0x00000000,
++0x00000001,0x00000000,0x0003001b,0x00000039,
++0x00000038,0x00040020,0x0000003a,0x00000000,
++0x00000039,0x0004003b,0x0000003a,0x0000003b,
++0x00000000,0x0004002b,0x0000000d,0x0000003e,
++0x3f000000,0x0005002c,0x00000014,0x0000003f,
++0x0000003e,0x0000003e,0x0004002b,0x00000021,
++0x00000040,0x00000000,0x00040020,0x00000041,
++0x00000009,0x00000022,0x0004002b,0x0000000d,
++0x0000004c,0x00000000,0x0004002b,0x0000000d,
++0x00000052,0x3f800000,0x00040020,0x0000005b,
++0x00000001,0x00000016,0x0004003b,0x0000005b,
++0x0000005c,0x00000001,0x0004002b,0x00000021,
++0x0000005f,0x00000003,0x00040020,0x00000060,
++0x00000009,0x00000021,0x0004002b,0x00000021,
++0x00000064,0x00000004,0x0004002b,0x00000021,
++0x00000076,0x00000001,0x0004002b,0x00000006,
++0x0000007b,0x00000100,0x00040020,0x00000083,
++0x00000003,0x00000016,0x0004003b,0x00000083,
++0x00000084,0x00000003,0x0004002b,0x00000006,
++0x00000090,0x00000063,0x0004002b,0x0000000d,
++0x00000097,0xbf800000,0x0005002c,0x00000014,
++0x00000098,0x00000097,0x0000004c,0x0005002c,
++0x00000014,0x0000009f,0x00000052,0x0000004c,
++0x0005002c,0x00000014,0x000000a6,0x0000004c,
++0x00000097,0x0005002c,0x00000014,0x000000ad,
++0x0000004c,0x00000052,0x0004002b,0x00000006,
++0x000000db,0x00000002,0x0004002b,0x0000000d,
++0x000000e1,0x3d27ef9e,0x0004002b,0x0000000d,
++0x000000e3,0x3df5c28f,0x0004002b,0x00000006,
++0x000000f3,0x00000001,0x0004002b,0x0000000d,
++0x00000101,0x3c23d70a,0x0004002b,0x0000000d,
++0x00000109,0x3f400000,0x0004002b,0x0000000d,
++0x00000125,0x3f266666,0x0004002b,0x0000000d,
++0x00000126,0x3e0f5c29,0x0004002b,0x0000000d,
++0x00000157,0x3a83126f,0x0006002c,0x0000000e,
++0x00000158,0x00000157,0x00000157,0x00000157,
++0x0004002b,0x0000000d,0x0000015f,0xbe051eb8,
++0x0004002b,0x0000000d,0x0000016c,0x40800000,
++0x0004002b,0x0000000d,0x00000175,0xbd3851ec,
++0x0004002b,0x0000000d,0x00000176,0x3d3851ec,
++0x0004002b,0x00000006,0x0000017c,0x00000040,
++0x0004002b,0x0000000d,0x00000184,0x3e800000,
++0x0004002b,0x0000000d,0x0000018a,0x3ccccccd,
++0x0004002b,0x0000000d,0x0000018b,0x3e23d70a,
++0x0004002b,0x0000000d,0x0000018e,0x3e99999a,
++0x0004002b,0x0000000d,0x0000018f,0x3f19999a,
++0x0004002b,0x0000000d,0x0000019a,0x3e8f5c29,
++0x0004002b,0x0000000d,0x0000019c,0xbce56042,
++0x0004002b,0x0000000d,0x0000019d,0x3ce56042,
++0x0004002b,0x00000006,0x000001a2,0x00000020,
++0x0004002b,0x0000000d,0x000001af,0x3da3d70a,
++0x0004002b,0x0000000d,0x000001b0,0x3eb33333,
++0x0004002b,0x00000006,0x000001b8,0x00000004,
++0x0004002b,0x0000000d,0x000001be,0x4253ee82,
++0x0004002b,0x0000000d,0x000001c1,0x3d897143,
++0x0004002b,0x0000000d,0x000001c2,0x3bbf4590,
++0x0005002c,0x00000014,0x000001c3,0x000001c1,
++0x000001c2,0x0004002b,0x0000000d,0x000001cb,
++0x40400000,0x0004002b,0x0000000d,0x000001cc,
++0x40000000,0x0005002c,0x00000014,0x000001cd,
++0x000001cb,0x000001cc,0x0004002b,0x0000000d,
++0x000001ce,0xc0000000,0x0005002c,0x00000014,
++0x000001cf,0x000001ce,0x000001cb,0x00040017,
++0x000001d0,0x00000008,0x00000002,0x0004002b,
++0x0000000d,0x000001ec,0x3bc49ba6,0x0004002b,
++0x00000006,0x00000208,0x00000008,0x0004002b,
++0x0000000d,0x0000020e,0x3f30a3d7,0x0004002b,
++0x0000000d,0x0000020f,0x3f5eb852,0x0004002b,
++0x0000000d,0x00000214,0x40a00000,0x0005002c,
++0x00000014,0x00000215,0x00000214,0x000001cc,
++0x0005002c,0x00000014,0x0000021f,0x000001ce,
++0x00000214,0x0004002b,0x0000000d,0x0000022a,
++0xc0a00000,0x0005002c,0x00000014,0x0000022b,
++0x0000022a,0x000001ce,0x0005002c,0x00000014,
++0x00000236,0x000001cc,0x0000022a,0x0004002b,
++0x00000006,0x00000247,0x00000090,0x0004002b,
++0x00000006,0x0000024e,0x00000080,0x0004002b,
++0x0000000d,0x0000025a,0x3f8851ec,0x0004002b,
++0x0000000d,0x0000025b,0x3f833333,0x0004002b,
++0x0000000d,0x00000262,0xbc23d70a,0x0004002b,
++0x0000000d,0x00000263,0x3b03126f,0x0004002b,
++0x0000000d,0x00000264,0x3c449ba6,0x0006002c,
++0x0000000e,0x00000265,0x00000262,0x00000263,
++0x00000264,0x0004002b,0x0000000d,0x00000266,
++0x3f0ccccd,0x0004002b,0x0000000d,0x0000026d,
++0x3c75c28f,0x0006002c,0x0000000e,0x0000026e,
++0x0000026d,0x000001ec,0x00000262,0x0004002b,
++0x0000000d,0x0000026f,0x3ed70a3d,0x0004002b,
++0x0000000d,0x00000270,0x3f733333,0x0004002b,
++0x0000000d,0x0000027d,0x3f59999a,0x0006002c,
++0x0000000e,0x0000027e,0x0000027d,0x0000027d,
++0x0000027d,0x0006002c,0x0000000e,0x0000040c,
++0x00000052,0x00000052,0x00000052,0x0006002c,
++0x0000000e,0x0000040d,0x0000004c,0x0000004c,
++0x0000004c,0x0006002c,0x0000000e,0x0000040e,
++0x00000175,0x00000175,0x00000175,0x0006002c,
++0x0000000e,0x0000040f,0x00000176,0x00000176,
++0x00000176,0x0004002b,0x0000000d,0x00000410,
++0x3b808081,0x00040017,0x00000411,0x00000008,
++0x00000003,0x00050036,0x00000002,0x00000004,
++0x00000000,0x00000003,0x000200f8,0x00000005,
++0x000300f7,0x0000028b,0x00000000,0x000300fb,
++0x0000002c,0x0000028c,0x000200f8,0x0000028c,
++0x0004003d,0x00000016,0x0000005d,0x0000005c,
++0x0007004f,0x00000014,0x0000005e,0x0000005d,
++0x0000005d,0x00000000,0x00000001,0x00050041,
++0x00000060,0x00000061,0x00000025,0x0000005f,
++0x0004003d,0x00000021,0x00000062,0x00000061,
++0x0004006f,0x0000000d,0x00000063,0x00000062,
++0x00050041,0x00000060,0x00000065,0x00000025,
++0x00000064,0x0004003d,0x00000021,0x00000066,
++0x00000065,0x0004006f,0x0000000d,0x00000067,
++0x00000066,0x00050050,0x00000014,0x00000068,
++0x00000063,0x00000067,0x00050083,0x00000014,
++0x00000069,0x0000005e,0x00000068,0x0004003d,
++0x00000039,0x00000292,0x0000003b,0x00050041,
++0x00000041,0x00000294,0x00000025,0x00000040,
++0x0004003d,0x00000022,0x00000295,0x00000294,
++0x0004006f,0x00000014,0x00000296,0x00000295,
++0x00050083,0x00000014,0x00000298,0x00000296,
++0x0000003f,0x0008000c,0x00000014,0x00000299,
++0x00000001,0x0000002b,0x00000069,0x0000003f,
++0x00000298,0x00050088,0x00000014,0x0000029d,
++0x00000299,0x00000296,0x00070058,0x00000016,
++0x0000029e,0x00000292,0x0000029d,0x00000002,
++0x0000004c,0x0005008e,0x00000014,0x00000074,
++0x00000296,0x0000003e,0x00050083,0x00000014,
++0x00000075,0x00000069,0x00000074,0x00050041,
++0x00000041,0x00000077,0x00000025,0x00000076,
++0x0004003d,0x00000022,0x00000078,0x00000077,
++0x0004006f,0x00000014,0x00000079,0x00000078,
++0x00050094,0x0000000d,0x0000007a,0x00000075,
++0x00000079,0x00050041,0x00000027,0x000002a1,
++0x00000025,0x00000026,0x0004003d,0x00000006,
++0x000002a2,0x000002a1,0x000500c7,0x00000006,
++0x000002a4,0x000002a2,0x0000007b,0x000500ab,
++0x00000008,0x000002a5,0x000002a4,0x0000002c,
++0x000500b8,0x00000008,0x0000007f,0x0000007a,
++0x0000004c,0x000500a7,0x00000008,0x00000080,
++0x000002a5,0x0000007f,0x000300f7,0x00000082,
++0x00000000,0x000400fa,0x00000080,0x00000081,
++0x00000082,0x000200f8,0x00000081,0x0003003e,
++0x00000084,0x0000029e,0x000200f9,0x0000028b,
++0x000200f8,0x00000082,0x0008004f,0x0000000e,
++0x00000089,0x0000029e,0x0000029e,0x00000000,
++0x00000001,0x00000002,0x00050094,0x0000000d,
++0x000002a9,0x00000089,0x00000034,0x000500c7,
++0x00000006,0x000002af,0x000002a2,0x00000090,
++0x000500ab,0x00000008,0x000002b0,0x000002af,
++0x0000002c,0x000300f7,0x00000094,0x00000000,
++0x000400fa,0x000002b0,0x00000093,0x00000094,
++0x000200f8,0x00000093,0x00050081,0x00000014,
++0x00000099,0x00000069,0x00000098,0x0008000c,
++0x00000014,0x000002ba,0x00000001,0x0000002b,
++0x00000099,0x0000003f,0x00000298,0x00050088,
++0x00000014,0x000002be,0x000002ba,0x00000296,
++0x00070058,0x00000016,0x000002bf,0x00000292,
++0x000002be,0x00000002,0x0000004c,0x0008004f,
++0x0000000e,0x0000009c,0x000002bf,0x000002bf,
++0x00000000,0x00000001,0x00000002,0x00050081,
++0x00000014,0x000000a0,0x00000069,0x0000009f,
++0x0008000c,0x00000014,0x000002c9,0x00000001,
++0x0000002b,0x000000a0,0x0000003f,0x00000298,
++0x00050088,0x00000014,0x000002cd,0x000002c9,
++0x00000296,0x00070058,0x00000016,0x000002ce,
++0x00000292,0x000002cd,0x00000002,0x0000004c,
++0x0008004f,0x0000000e,0x000000a3,0x000002ce,
++0x000002ce,0x00000000,0x00000001,0x00000002,
++0x00050081,0x00000014,0x000000a7,0x00000069,
++0x000000a6,0x0008000c,0x00000014,0x000002d8,
++0x00000001,0x0000002b,0x000000a7,0x0000003f,
++0x00000298,0x00050088,0x00000014,0x000002dc,
++0x000002d8,0x00000296,0x00070058,0x00000016,
++0x000002dd,0x00000292,0x000002dc,0x00000002,
++0x0000004c,0x0008004f,0x0000000e,0x000000aa,
++0x000002dd,0x000002dd,0x00000000,0x00000001,
++0x00000002,0x00050081,0x00000014,0x000000ae,
++0x00000069,0x000000ad,0x0008000c,0x00000014,
++0x000002e7,0x00000001,0x0000002b,0x000000ae,
++0x0000003f,0x00000298,0x00050088,0x00000014,
++0x000002eb,0x000002e7,0x00000296,0x00070058,
++0x00000016,0x000002ec,0x00000292,0x000002eb,
++0x00000002,0x0000004c,0x0008004f,0x0000000e,
++0x000000b1,0x000002ec,0x000002ec,0x00000000,
++0x00000001,0x00000002,0x00050094,0x0000000d,
++0x000002f0,0x0000009c,0x00000034,0x00050094,
++0x0000000d,0x000002f4,0x000000a3,0x00000034,
++0x00050094,0x0000000d,0x000002f8,0x000000aa,
++0x00000034,0x00050094,0x0000000d,0x000002fc,
++0x000000b1,0x00000034,0x0007000c,0x0000000d,
++0x000000c6,0x00000001,0x00000025,0x000002f0,
++0x000002f4,0x0007000c,0x0000000d,0x000000c9,
++0x00000001,0x00000025,0x000002f8,0x000002fc,
++0x0007000c,0x0000000d,0x000000ca,0x00000001,
++0x00000025,0x000000c6,0x000000c9,0x0007000c,
++0x0000000d,0x000000cb,0x00000001,0x00000025,
++0x000002a9,0x000000ca,0x0007000c,0x0000000d,
++0x000000d0,0x00000001,0x00000028,0x000002f0,
++0x000002f4,0x0007000c,0x0000000d,0x000000d3,
++0x00000001,0x00000028,0x000002f8,0x000002fc,
++0x0007000c,0x0000000d,0x000000d4,0x00000001,
++0x00000028,0x000000d0,0x000000d3,0x0007000c,
++0x0000000d,0x000000d5,0x00000001,0x00000028,
++0x000002a9,0x000000d4,0x00050083,0x0000000d,
++0x000000d9,0x000000d5,0x000000cb,0x000500c7,
++0x00000006,0x00000302,0x000002a2,0x000000db,
++0x000500ab,0x00000008,0x00000303,0x00000302,
++0x0000002c,0x000300f7,0x000000df,0x00000000,
++0x000400fa,0x00000303,0x000000de,0x000000df,
++0x000200f8,0x000000de,0x00050085,0x0000000d,
++0x000000e4,0x000000d5,0x000000e3,0x0007000c,
++0x0000000d,0x000000e5,0x00000001,0x00000028,
++0x000000e1,0x000000e4,0x000500ba,0x00000008,
++0x000000e6,0x000000d9,0x000000e5,0x000200f9,
++0x000000df,0x000200f8,0x000000df,0x000700f5,
++0x00000008,0x000000e7,0x00000303,0x00000093,
++0x000000e6,0x000000de,0x000300f7,0x000000e9,
++0x00000000,0x000400fa,0x000000e7,0x000000e8,
++0x000000e9,0x000200f8,0x000000e8,0x00050083,
++0x0000000d,0x000000ed,0x000002f4,0x000002f0,
++0x00050083,0x0000000d,0x000000f0,0x000002fc,
++0x000002f8,0x00050050,0x00000014,0x000000f1,
++0x000000ed,0x000000f0,0x0004007f,0x0000000d,
++0x000000f6,0x000000f0,0x00050050,0x00000014,
++0x000000f9,0x000000f6,0x000000ed,0x0006000c,
++0x0000000d,0x000000fc,0x00000001,0x00000004,
++0x000000f6,0x0006000c,0x0000000d,0x000000ff,
++0x00000001,0x00000004,0x000000ed,0x0007000c,
++0x0000000d,0x00000100,0x00000001,0x00000028,
++0x000000fc,0x000000ff,0x0007000c,0x0000000d,
++0x00000102,0x00000001,0x00000028,0x00000100,
++0x00000101,0x00050050,0x00000014,0x00000104,
++0x00000102,0x00000102,0x00050088,0x00000014,
++0x00000105,0x000000f9,0x00000104,0x0005008e,
++0x00000014,0x0000010a,0x00000105,0x00000109,
++0x00050081,0x00000014,0x0000010b,0x00000069,
++0x0000010a,0x0008000c,0x00000014,0x0000030d,
++0x00000001,0x0000002b,0x0000010b,0x0000003f,
++0x00000298,0x00050088,0x00000014,0x00000311,
++0x0000030d,0x00000296,0x00070058,0x00000016,
++0x00000312,0x00000292,0x00000311,0x00000002,
++0x0000004c,0x0008004f,0x0000000e,0x0000010e,
++0x00000312,0x00000312,0x00000000,0x00000001,
++0x00000002,0x00050083,0x00000014,0x00000112,
++0x00000069,0x0000010a,0x0008000c,0x00000014,
++0x0000031c,0x00000001,0x0000002b,0x00000112,
++0x0000003f,0x00000298,0x00050088,0x00000014,
++0x00000320,0x0000031c,0x00000296,0x00070058,
++0x00000016,0x00000321,0x00000292,0x00000320,
++0x00000002,0x0000004c,0x0008004f,0x0000000e,
++0x00000115,0x00000321,0x00000321,0x00000000,
++0x00000001,0x00000002,0x00050081,0x0000000e,
++0x00000116,0x0000010e,0x00000115,0x0005008e,
++0x0000000e,0x00000117,0x00000116,0x0000003e,
++0x00050094,0x0000000d,0x00000325,0x00000117,
++0x00000034,0x000500be,0x00000008,0x0000011e,
++0x00000325,0x000000cb,0x000500bc,0x00000008,
++0x00000121,0x00000325,0x000000d5,0x000500a7,
++0x00000008,0x00000122,0x0000011e,0x00000121,
++0x000300f7,0x00000124,0x00000000,0x000400fa,
++0x00000122,0x00000123,0x00000124,0x000200f8,
++0x00000123,0x0006000c,0x0000000d,0x00000128,
++0x00000001,0x00000042,0x000000f1,0x0008000c,
++0x0000000d,0x00000129,0x00000001,0x00000031,
++0x00000101,0x00000126,0x00000128,0x00050085,
++0x0000000d,0x0000012a,0x00000125,0x00000129,
++0x00060050,0x0000000e,0x0000012e,0x0000012a,
++0x0000012a,0x0000012a,0x0008000c,0x0000000e,
++0x0000012f,0x00000001,0x0000002e,0x00000089,
++0x00000117,0x0000012e,0x000200f9,0x00000124,
++0x000200f8,0x00000124,0x000700f5,0x0000000e,
++0x00000401,0x00000089,0x000000e8,0x0000012f,
++0x00000123,0x000700f5,0x0000000d,0x000003ff,
++0x0000004c,0x000000e8,0x0000012a,0x00000123,
++0x000200f9,0x000000e9,0x000200f8,0x000000e9,
++0x000700f5,0x0000000e,0x00000400,0x00000089,
++0x000000df,0x00000401,0x00000124,0x000700f5,
++0x0000000d,0x000003fd,0x0000004c,0x000000df,
++0x000003ff,0x00000124,0x00050081,0x0000000e,
++0x00000133,0x0000009c,0x000000a3,0x00050081,
++0x0000000e,0x00000135,0x00000133,0x000000aa,
++0x00050081,0x0000000e,0x00000137,0x00000135,
++0x000000b1,0x000500c7,0x00000006,0x0000032b,
++0x000002a2,0x000000f3,0x000500ab,0x00000008,
++0x0000032c,0x0000032b,0x0000002c,0x000300f7,
++0x0000013b,0x00000000,0x000400fa,0x0000032c,
++0x0000013a,0x0000013b,0x000200f8,0x0000013a,
++0x0007000c,0x0000000e,0x00000140,0x00000001,
++0x00000025,0x0000009c,0x000000a3,0x0007000c,
++0x0000000e,0x00000143,0x00000001,0x00000025,
++0x000000aa,0x000000b1,0x0007000c,0x0000000e,
++0x00000144,0x00000001,0x00000025,0x00000140,
++0x00000143,0x0007000c,0x0000000e,0x00000145,
++0x00000001,0x00000025,0x00000089,0x00000144,
++0x0007000c,0x0000000e,0x0000014a,0x00000001,
++0x00000028,0x0000009c,0x000000a3,0x0007000c,
++0x0000000e,0x0000014d,0x00000001,0x00000028,
++0x000000aa,0x000000b1,0x0007000c,0x0000000e,
++0x0000014e,0x00000001,0x00000028,0x0000014a,
++0x0000014d,0x0007000c,0x0000000e,0x0000014f,
++0x00000001,0x00000028,0x00000089,0x0000014e,
++0x00050083,0x0000000e,0x00000154,0x0000040c,
++0x0000014f,0x0007000c,0x0000000e,0x00000155,
++0x00000001,0x00000025,0x00000145,0x00000154,
++0x0007000c,0x0000000e,0x00000159,0x00000001,
++0x00000028,0x0000014f,0x00000158,0x00050088,
++0x0000000e,0x0000015a,0x00000155,0x00000159,
++0x0008000c,0x0000000e,0x0000015d,0x00000001,
++0x0000002b,0x0000015a,0x0000040d,0x0000040c,
++0x0006000c,0x0000000e,0x00000161,0x00000001,
++0x0000001f,0x0000015d,0x0005008e,0x0000000e,
++0x00000162,0x00000161,0x0000015f,0x00050083,
++0x0000000d,0x00000164,0x00000052,0x000003fd,
++0x0005008e,0x0000000e,0x00000165,0x00000162,
++0x00000164,0x0008000c,0x0000000e,0x0000016b,
++0x00000001,0x00000032,0x00000165,0x00000137,
++0x00000089,0x0005008e,0x0000000e,0x0000016e,
++0x00000165,0x0000016c,0x00050081,0x0000000e,
++0x00000170,0x0000040c,0x0000016e,0x00050088,
++0x0000000e,0x00000171,0x0000016b,0x00000170,
++0x00050083,0x0000000e,0x00000174,0x00000171,
++0x00000089,0x0008000c,0x0000000e,0x00000179,
++0x00000001,0x0000002b,0x00000174,0x0000040e,
++0x0000040f,0x00050081,0x0000000e,0x0000017b,
++0x00000400,0x00000179,0x000200f9,0x0000013b,
++0x000200f8,0x0000013b,0x000700f5,0x0000000e,
++0x00000403,0x00000400,0x000000e9,0x0000017b,
++0x0000013a,0x000500c7,0x00000006,0x00000332,
++0x000002a2,0x0000017c,0x000500ab,0x00000008,
++0x00000333,0x00000332,0x0000002c,0x000300f7,
++0x00000180,0x00000000,0x000400fa,0x00000333,
++0x0000017f,0x00000180,0x000200f8,0x0000017f,
++0x0005008e,0x0000000e,0x00000185,0x00000137,
++0x00000184,0x00050094,0x0000000d,0x00000337,
++0x00000185,0x00000034,0x00050083,0x0000000d,
++0x00000188,0x000002a9,0x00000337,0x0008000c,
++0x0000000d,0x0000018d,0x00000001,0x00000031,
++0x0000018a,0x0000018b,0x000000d9,0x0008000c,
++0x0000000d,0x00000191,0x00000001,0x00000031,
++0x0000018e,0x0000018f,0x000000d9,0x00050083,
++0x0000000d,0x00000192,0x00000052,0x00000191,
++0x00050085,0x0000000d,0x00000193,0x0000018d,
++0x00000192,0x00050085,0x0000000d,0x00000196,
++0x00000188,0x00000193,0x00050083,0x0000000d,
++0x00000198,0x00000052,0x000003fd,0x00050085,
++0x0000000d,0x00000199,0x00000196,0x00000198,
++0x00050085,0x0000000d,0x0000019b,0x00000199,
++0x0000019a,0x0008000c,0x0000000d,0x0000019e,
++0x00000001,0x0000002b,0x0000019b,0x0000019c,
++0x0000019d,0x00060050,0x0000000e,0x000001a0,
++0x0000019e,0x0000019e,0x0000019e,0x00050081,
++0x0000000e,0x000001a1,0x00000403,0x000001a0,
++0x000200f9,0x00000180,0x000200f8,0x00000180,
++0x000700f5,0x0000000e,0x00000404,0x00000403,
++0x0000013b,0x000001a1,0x0000017f,0x000500c7,
++0x00000006,0x0000033d,0x000002a2,0x000001a2,
++0x000500ab,0x00000008,0x0000033e,0x0000033d,
++0x0000002c,0x000300f7,0x000001a6,0x00000000,
++0x000400fa,0x0000033e,0x000001a5,0x000001a6,
++0x000200f8,0x000001a5,0x00050083,0x0000000d,
++0x000001a8,0x000002a9,0x0000003e,0x00050083,
++0x0000000d,0x000001ab,0x00000052,0x000002a9,
++0x00050085,0x0000000d,0x000001ac,0x000002a9,
++0x000001ab,0x00050085,0x0000000d,0x000001ad,
++0x000001a8,0x000001ac,0x00050085,0x0000000d,
++0x000001ae,0x000001ad,0x0000019a,0x0008000c,
++0x0000000d,0x000001b2,0x00000001,0x00000031,
++0x000001af,0x000001b0,0x000000d9,0x00050083,
++0x0000000d,0x000001b3,0x00000052,0x000001b2,
++0x00050085,0x0000000d,0x000001b4,0x000001ae,
++0x000001b3,0x00060050,0x0000000e,0x000001b6,
++0x000001b4,0x000001b4,0x000001b4,0x00050081,
++0x0000000e,0x000001b7,0x00000404,0x000001b6,
++0x000200f9,0x000001a6,0x000200f8,0x000001a6,
++0x000700f5,0x0000000e,0x00000406,0x00000404,
++0x00000180,0x000001b7,0x000001a5,0x000200f9,
++0x00000094,0x000200f8,0x00000094,0x000700f5,
++0x0000000e,0x00000405,0x00000089,0x00000082,
++0x00000406,0x000001a6,0x000500c7,0x00000006,
++0x00000344,0x000002a2,0x000001b8,0x000500ab,
++0x00000008,0x00000345,0x00000344,0x0000002c,
++0x000300f7,0x000001bc,0x00000000,0x000400fa,
++0x00000345,0x000001bb,0x000001bc,0x000200f8,
++0x000001bb,0x0006000c,0x00000014,0x000001c0,
++0x00000001,0x00000008,0x00000069,0x00050094,
++0x0000000d,0x000001c4,0x000001c0,0x000001c3,
++0x0006000c,0x0000000d,0x000001c5,0x00000001,
++0x0000000a,0x000001c4,0x00050085,0x0000000d,
++0x000001c6,0x000001be,0x000001c5,0x0006000c,
++0x0000000d,0x000001c7,0x00000001,0x0000000a,
++0x000001c6,0x000500b8,0x00000008,0x000001ca,
++0x000001c7,0x0000003e,0x00050050,0x000001d0,
++0x000001d1,0x000001ca,0x000001ca,0x000600a9,
++0x00000014,0x000001d2,0x000001d1,0x000001cd,
++0x000001cf,0x00050083,0x00000014,0x000001d6,
++0x00000069,0x000001d2,0x0008000c,0x00000014,
++0x0000034f,0x00000001,0x0000002b,0x000001d6,
++0x0000003f,0x00000298,0x00050088,0x00000014,
++0x00000353,0x0000034f,0x00000296,0x00070058,
++0x00000016,0x00000354,0x00000292,0x00000353,
++0x00000002,0x0000004c,0x0008004f,0x0000000e,
++0x000001d9,0x00000354,0x00000354,0x00000000,
++0x00000001,0x00000002,0x00050081,0x00000014,
++0x000001dd,0x00000069,0x000001d2,0x0008000c,
++0x00000014,0x0000035e,0x00000001,0x0000002b,
++0x000001dd,0x0000003f,0x00000298,0x00050088,
++0x00000014,0x00000362,0x0000035e,0x00000296,
++0x00070058,0x00000016,0x00000363,0x00000292,
++0x00000362,0x00000002,0x0000004c,0x0008004f,
++0x0000000e,0x000001e0,0x00000363,0x00000363,
++0x00000000,0x00000001,0x00000002,0x00050083,
++0x0000000e,0x000001e4,0x000001d9,0x00000089,
++0x0006000c,0x0000000e,0x000001e5,0x00000001,
++0x00000004,0x000001e4,0x00050083,0x0000000e,
++0x000001e8,0x000001e0,0x00000089,0x0006000c,
++0x0000000e,0x000001e9,0x00000001,0x00000004,
++0x000001e8,0x0007000c,0x0000000e,0x000001ea,
++0x00000001,0x00000028,0x000001e5,0x000001e9,
++0x00050051,0x0000000d,0x000001ee,0x000001ea,
++0x00000000,0x00050051,0x0000000d,0x000001f0,
++0x000001ea,0x00000001,0x00050051,0x0000000d,
++0x000001f2,0x000001ea,0x00000002,0x0007000c,
++0x0000000d,0x000001f3,0x00000001,0x00000028,
++0x000001f0,0x000001f2,0x0007000c,0x0000000d,
++0x000001f4,0x00000001,0x00000028,0x000001ee,
++0x000001f3,0x0008000c,0x0000000d,0x000001f5,
++0x00000001,0x00000031,0x000001ec,0x0000018a,
++0x000001f4,0x00050083,0x0000000d,0x000001f6,
++0x00000052,0x000001f5,0x00050081,0x0000000e,
++0x000001fa,0x000001d9,0x000001e0,0x0005008e,
++0x0000000e,0x000001fb,0x000001fa,0x0000003e,
++0x00050083,0x0000000e,0x000001fd,0x000001fb,
++0x00000089,0x0005008e,0x0000000e,0x000001fe,
++0x000001fd,0x00000125,0x00050083,0x0000000d,
++0x00000200,0x000001c7,0x0000003e,0x00050085,
++0x0000000d,0x00000202,0x00000200,0x00000410,
++0x00060050,0x0000000e,0x00000203,0x00000202,
++0x00000202,0x00000202,0x00050081,0x0000000e,
++0x00000204,0x000001fe,0x00000203,0x0005008e,
++0x0000000e,0x00000205,0x00000204,0x000001f6,
++0x00050081,0x0000000e,0x00000207,0x00000405,
++0x00000205,0x000200f9,0x000001bc,0x000200f8,
++0x000001bc,0x000700f5,0x0000000e,0x00000407,
++0x00000405,0x00000094,0x00000207,0x000001bb,
++0x000500c7,0x00000006,0x00000369,0x000002a2,
++0x00000208,0x000500ab,0x00000008,0x0000036a,
++0x00000369,0x0000002c,0x000300f7,0x0000020c,
++0x00000000,0x000400fa,0x0000036a,0x0000020b,
++0x0000020c,0x000200f8,0x0000020b,0x0008000c,
++0x0000000d,0x00000211,0x00000001,0x0000002e,
++0x0000020e,0x0000020f,0x000002a9,0x00050081,
++0x00000014,0x00000216,0x00000069,0x00000215,
++0x0008000c,0x00000014,0x00000374,0x00000001,
++0x0000002b,0x00000216,0x0000003f,0x00000298,
++0x00050088,0x00000014,0x00000378,0x00000374,
++0x00000296,0x00070058,0x00000016,0x00000379,
++0x00000292,0x00000378,0x00000002,0x0000004c,
++0x0008004f,0x0000000e,0x0000021a,0x00000379,
++0x00000379,0x00000000,0x00000001,0x00000002,
++0x00050094,0x0000000d,0x00000386,0x0000021a,
++0x00000034,0x0008000c,0x0000000d,0x00000381,
++0x00000001,0x00000031,0x00000211,0x00000052,
++0x00000386,0x0005008e,0x0000000e,0x00000382,
++0x0000021a,0x00000381,0x00050081,0x00000014,
++0x00000220,0x00000069,0x0000021f,0x0008000c,
++0x00000014,0x00000390,0x00000001,0x0000002b,
++0x00000220,0x0000003f,0x00000298,0x00050088,
++0x00000014,0x00000394,0x00000390,0x00000296,
++0x00070058,0x00000016,0x00000395,0x00000292,
++0x00000394,0x00000002,0x0000004c,0x0008004f,
++0x0000000e,0x00000224,0x00000395,0x00000395,
++0x00000000,0x00000001,0x00000002,0x00050094,
++0x0000000d,0x000003a2,0x00000224,0x00000034,
++0x0008000c,0x0000000d,0x0000039d,0x00000001,
++0x00000031,0x00000211,0x00000052,0x000003a2,
++0x0005008e,0x0000000e,0x0000039e,0x00000224,
++0x0000039d,0x00050081,0x0000000e,0x00000228,
++0x00000382,0x0000039e,0x00050081,0x00000014,
++0x0000022c,0x00000069,0x0000022b,0x0008000c,
++0x00000014,0x000003ac,0x00000001,0x0000002b,
++0x0000022c,0x0000003f,0x00000298,0x00050088,
++0x00000014,0x000003b0,0x000003ac,0x00000296,
++0x00070058,0x00000016,0x000003b1,0x00000292,
++0x000003b0,0x00000002,0x0000004c,0x0008004f,
++0x0000000e,0x00000230,0x000003b1,0x000003b1,
++0x00000000,0x00000001,0x00000002,0x00050094,
++0x0000000d,0x000003be,0x00000230,0x00000034,
++0x0008000c,0x0000000d,0x000003b9,0x00000001,
++0x00000031,0x00000211,0x00000052,0x000003be,
++0x0005008e,0x0000000e,0x000003ba,0x00000230,
++0x000003b9,0x00050081,0x0000000e,0x00000234,
++0x00000228,0x000003ba,0x00050081,0x00000014,
++0x00000237,0x00000069,0x00000236,0x0008000c,
++0x00000014,0x000003c8,0x00000001,0x0000002b,
++0x00000237,0x0000003f,0x00000298,0x00050088,
++0x00000014,0x000003cc,0x000003c8,0x00000296,
++0x00070058,0x00000016,0x000003cd,0x00000292,
++0x000003cc,0x00000002,0x0000004c,0x0008004f,
++0x0000000e,0x0000023b,0x000003cd,0x000003cd,
++0x00000000,0x00000001,0x00000002,0x00050094,
++0x0000000d,0x000003da,0x0000023b,0x00000034,
++0x0008000c,0x0000000d,0x000003d5,0x00000001,
++0x00000031,0x00000211,0x00000052,0x000003da,
++0x0005008e,0x0000000e,0x000003d6,0x0000023b,
++0x000003d5,0x00050081,0x0000000e,0x0000023f,
++0x00000234,0x000003d6,0x00050083,0x0000000d,
++0x00000242,0x00000052,0x000002a9,0x00050085,
++0x0000000d,0x00000243,0x0000018a,0x00000242,
++0x0005008e,0x0000000e,0x00000244,0x0000023f,
++0x00000243,0x00050081,0x0000000e,0x00000246,
++0x00000407,0x00000244,0x000200f9,0x0000020c,
++0x000200f8,0x0000020c,0x000700f5,0x0000000e,
++0x00000408,0x00000407,0x000001bc,0x00000246,
++0x0000020b,0x000500c7,0x00000006,0x000003e0,
++0x000002a2,0x00000247,0x000500ab,0x00000008,
++0x000003e1,0x000003e0,0x0000002c,0x000300f7,
++0x0000024b,0x00000000,0x000400fa,0x000003e1,
++0x0000024a,0x0000024b,0x000200f8,0x0000024a,
++0x000500c7,0x00000006,0x000003e7,0x000002a2,
++0x0000024e,0x000500ab,0x00000008,0x000003e8,
++0x000003e7,0x0000002c,0x00050094,0x0000000d,
++0x000003ec,0x00000408,0x00000034,0x0008000c,
++0x0000000d,0x00000255,0x00000001,0x0000002b,
++0x000003ec,0x0000004c,0x00000052,0x00060050,
++0x0000000e,0x00000257,0x00000255,0x00000255,
++0x00000255,0x000600a9,0x0000000d,0x0000025c,
++0x000003e8,0x0000025a,0x0000025b,0x00060050,
++0x0000000e,0x0000025d,0x0000025c,0x0000025c,
++0x0000025c,0x0008000c,0x0000000e,0x0000025e,
++0x00000001,0x0000002e,0x00000257,0x00000408,
++0x0000025d,0x000300f7,0x00000261,0x00000000,
++0x000400fa,0x000003e8,0x00000260,0x00000261,
++0x000200f8,0x00000260,0x0008000c,0x0000000d,
++0x00000268,0x00000001,0x00000031,0x0000004c,
++0x00000266,0x00000255,0x00050083,0x0000000d,
++0x00000269,0x00000052,0x00000268,0x0005008e,
++0x0000000e,0x0000026a,0x00000265,0x00000269,
++0x00050081,0x0000000e,0x0000026c,0x0000025e,
++0x0000026a,0x0008000c,0x0000000d,0x00000272,
++0x00000001,0x00000031,0x0000026f,0x00000270,
++0x00000255,0x0005008e,0x0000000e,0x00000273,
++0x0000026e,0x00000272,0x00050081,0x0000000e,
++0x00000275,0x0000026c,0x00000273,0x000200f9,
++0x00000261,0x000200f8,0x00000261,0x000700f5,
++0x0000000e,0x0000040b,0x0000025e,0x0000024a,
++0x00000275,0x00000260,0x000200f9,0x0000024b,
++0x000200f8,0x0000024b,0x000700f5,0x0000000e,
++0x0000040a,0x00000408,0x0000020c,0x0000040b,
++0x00000261,0x000500b8,0x00000008,0x00000279,
++0x0000007a,0x00000052,0x000500a7,0x00000008,
++0x0000027a,0x000002a5,0x00000279,0x00060050,
++0x00000411,0x00000412,0x0000027a,0x0000027a,
++0x0000027a,0x000600a9,0x0000000e,0x00000413,
++0x00000412,0x0000027e,0x0000040a,0x0008000c,
++0x0000000e,0x00000282,0x00000001,0x0000002b,
++0x00000413,0x0000040d,0x0000040c,0x00050051,
++0x0000000d,0x00000285,0x0000029e,0x00000003,
++0x00050051,0x0000000d,0x00000286,0x00000282,
++0x00000000,0x00050051,0x0000000d,0x00000287,
++0x00000282,0x00000001,0x00050051,0x0000000d,
++0x00000288,0x00000282,0x00000002,0x00070050,
++0x00000016,0x00000289,0x00000286,0x00000287,
++0x00000288,0x00000285,0x0003003e,0x00000084,
++0x00000289,0x000200f9,0x0000028b,0x000200f8,
++0x0000028b,0x000100fd,0x00010038
++
++};
+diff --git a/docs/env_switches.tsv b/docs/env_switches.tsv
+index 0d0781bb..e61a7da1 100644
+--- a/docs/env_switches.tsv
++++ b/docs/env_switches.tsv
+@@ -590,6 +590,7 @@ DM_VK_GPU_FLOOR_LO	switch	`=<ms>` (Android, live, default 5) `DM_VK_GPU_FLOOR_AU
+ DM_VK_GPU_FLOOR_LOG	diagnostic	`1` / `2` (Android, live, off) `1` logs each change of the automatic GPU clock floor (frame, span p90, period); `2` also every floor the queue is given
+ DM_VK_GPU_FLOOR_OVER	switch	`=<ms>` (Android, live, default 0.5) on host-DCVS ("highest only") kernels `DM_VK_GPU_FLOOR_AUTO=1` goes to the highest clock only when the span's p90 is more than that many ms over the period, and back to the governor when it is `DM_VK_GPU_FLOOR_LO` below it
+ DM_VK_GPU_FLOOR_PERIOD	switch	`=<ms>` (Android, live, default 0 = the game's shortest period: the shortest present period it asked for 60 presents in a row, at most 16.7 ms) the period every GPU clock floor aims at (`DM_VK_GPU_FLOOR_AUTO=1`, the ADPF floor); `33.3` the cap before 2026-11-05
++DM_VK_GRAPHICS_ENHANCED	player	Android live bit mask, default 0. Effects in bits 0–7, split comparison at 256 and GPU timing at 512. See [Graphics Enhanced](reference/rendering.md#graphics-enhanced-at-the-android-present).
+ DM_VK_GSR2_BOXMOTW	diagnostic	`=<w>` (Android, live) overrides the GSR2 tune's motion -> history box shrink (dev A/B on top of the row)
+ DM_VK_GSR2_BSMOV	diagnostic	`=<0..1>` (Android, live) overrides the GSR2 tune's history box shrink along the motion ramp
+ DM_VK_GSR2_CLARITY	player	`=<0..4>` (Android, live, default 2) the GSR2 stand-in's Motion clarity step: `0` Steadiest .. `2` Balanced (tune m2) .. `4` Clearest (less ghosting, more flicker); the launcher's slider for `dlss_standin` games
+diff --git a/docs/reference/rendering.md b/docs/reference/rendering.md
+index 26690cdf..d9670fec 100644
+--- a/docs/reference/rendering.md
++++ b/docs/reference/rendering.md
+@@ -734,6 +734,13 @@ The replay on Metal (`dm/gfx/nvn/nvn_mtl.m`) and the Vulkan and OpenGL layers. E
+ - **Fix:** the present's own SGSR 1 pass (`vka_present.c` `sgsr_copy`, `dm/gfx/vk_android/sgsr/sgsr_present.frag`, SPIR-V in `vka_present_sgsr.h`): Qualcomm's mobile edge-direction shader in one fragment pass straight into the letterbox of the swapchain image, pre-rotated or not (the turns of the CRT look, now shared as `letterbox_turn` and `onepass_draw`), for a picture scaled up; `DM_VK_PRESENT_SGSR=1`, live, which the launcher sends for the SGSR 1 choice. The CRT look still wins over it, and it wins over FSR. A texture it cannot sample keeps the present's own path (`SGSR 1 wanted but not used` once in the log, only for a picture scaled up); `SGSR 1 upscale on` when its pipeline is made, and when it cannot be made the choice falls back to FSR 1, the present's upscale for SGSR 1 before (`SGSR 1: no pipeline: FSR 1 instead`; PEANUTS). Tests: `dm/tools/tests/test_android_panel.py` (the launcher's lines).
+ - **Found on:** every Switch 1 game in handheld mode on the AYN Thor's 1920x1080 panel (BotW: 1280x720 handheld). Thor captures and frame times against bilinear and FSR 1 remain open.
+ 
++### Graphics Enhanced at the Android present
++
++- **Use:** open **Game settings → Graphics → Graphics Enhanced** or the in-game panel's **Display** tab. **Original** bypasses the filter. **Balanced** uses CAS, lightweight FXAA and subtle color grading. **Quality** also uses debanding, bloom, adaptive contrast and detail enhancement. **Cinematic** adds split-tone grading. **Custom** selects effects individually. Comparison shows the original picture at left and the filtered picture at right.
++- **Implementation:** the Vulkan present copies the visible rectangle from the swapchain to a per-frame sampled image after scaling and frame generation. The fragment shader combines all selected effects in one draw before the launcher overlay. It needs an RGBA8 or BGRA8 UNORM swapchain with transfer-source support and a linearly filterable intermediate. Original uses the regular present path and releases the intermediate slot when its fence signals. Depth and motion are absent at this point. GSR 2 remains on the existing scene-level DLSS stand-in route.
++- **Measurement:** enable **GPU timings in game log** with comparison off, then look for `Graphics Enhanced GPU`. One sample every 60 eligible presents covers the additional copy and filter including barriers, at the logged output rectangle size. Timestamp queries are read after the existing present-frame fence, with no extra wait. The Balanced target is 2 ms per presented frame.
++- **Initial test title:** [Pokémon: Let's Go, Pikachu!](../../dm/games/010003F003A34000/README.md). Runtime validation of this filter is pending.
++
+ ### The NVN present crops by the vi layer crop
+ 
+ - **Symptom:** in handheld mode the picture fills only two thirds of the screen's width and height, in the bottom-left corner (the top-left with the upper-left origin), the rest black.
+diff --git a/wiki/Settings-Performance.md b/wiki/Settings-Performance.md
+index c30a9ba8..8dab61a3 100644
+--- a/wiki/Settings-Performance.md
++++ b/wiki/Settings-Performance.md
+@@ -31,6 +31,12 @@ Not every game shows every row. A row appears only when the game's profile has t
+ - **FSR sharpness** (shown only with FSR 1): Off, Softer, Soft, Default, Max. Default: Default.
+ - **A game on the DLSS stand-in** (Fire Emblem: Fortune's Weave, Star Fox) has its own Upscaler list instead: **GSR 2 (smooth images)**, **FSR 1 (sharp, fast)**, **Bilinear (fastest, softest)**, **FSR 3.1 (sharp, steady)**, with **Motion clarity** and a sharpness row where the mode has them. Fire Emblem: Fortune's Weave recommends FSR 3.1 on any phone.
+ 
++### Graphics Enhanced
++
++Open the game's Graphics settings and choose **Profile and effects**. Original bypasses the filter. Balanced uses light antialiasing, sharpening and color grading. Quality also smooths banding, adds subtle bloom and enhances details and local contrast. Cinematic adds split-tone grading. Custom lets you enable each effect individually.
++
++The in-game panel's Display tab can change the profile during play. **Before / after comparison** shows the same frame with the original picture on the left and the enhanced picture on the right. **GPU timings in game log** records the cost of the added copy and filter.
++
+ ### CRT filter
+ <!-- PEANUTS: the CRT filter (CrtFilter) -->
+ - **What it does:** draws the picture as a CRT shows it. The choices:
 -- 
 2.50.1 (Apple Git-155)
 

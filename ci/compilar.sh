@@ -23,7 +23,7 @@ if [ "$TAG" != "$BASE" ]; then
         echo "::error::La versión oficial $TAG cambió las mismas líneas que el parche: hay que ajustarlo a mano. No se publicó nada."
         exit 2
     fi
-    git format-patch -1 --stdout > "$R/parche/joycon-vertical.patch"
+    git format-patch --stdout "$TAG"..HEAD > "$R/parche/joycon-vertical.patch"   # every commit of the patch
     echo "$TAG" > "$R/parche/base.txt"
 fi
 
